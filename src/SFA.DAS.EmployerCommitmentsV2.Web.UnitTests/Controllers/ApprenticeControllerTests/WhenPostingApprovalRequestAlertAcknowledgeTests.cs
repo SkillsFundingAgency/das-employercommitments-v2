@@ -26,6 +26,7 @@ public class WhenPostingApprovalRequestAlertAcknowledgeTests : ApprenticeControl
 
         Controller = new ApprenticeController(MockModelMapper.Object,
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
+            Mock.Of<Interfaces.ICookieStorageService<Web.Models.Apprentice.GetAllChangeHistoryRequest>>(),
             MockCommitmentsApiClient.Object,
             CacheStorageService.Object,
             Mock.Of<ILogger<ApprenticeController>>(),

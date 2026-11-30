@@ -104,6 +104,7 @@ public class WhenPostingSendRequestNewTrainingProviderTestsFixture
 
         _controller = new ApprenticeController(Mock.Of<IModelMapper>(),
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
+            Mock.Of<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>(),
             _commitmentsApiClient.Object,
             _cacheStorageService.Object,
             Mock.Of<ILogger<ApprenticeController>>(),

@@ -19,6 +19,7 @@ public class ApprenticeControllerTestFixtureBase
     protected readonly Mock<IApprovalsApiClient> ApprovalsApiClientMock;
     protected readonly Mock<ITempDataDictionary> TempDataDictionary;
     protected readonly Mock<ICacheStorageService> _cacheStorageService;
+    protected readonly Mock<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>> MockChangeHistoryCookieStorage;
 
     protected readonly ApprenticeController Controller;
 
@@ -32,9 +33,11 @@ public class ApprenticeControllerTestFixtureBase
         MockUrlHelper = new Mock<IUrlHelper>();
         TempDataDictionary = new Mock<ITempDataDictionary>();
         ApprovalsApiClientMock = new Mock<IApprovalsApiClient>();
+        MockChangeHistoryCookieStorage = new Mock<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>();
 
         Controller = new ApprenticeController(MockMapper.Object,
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
+            MockChangeHistoryCookieStorage.Object,
             MockCommitmentsApiClient.Object,
             _cacheStorageService.Object,
             Mock.Of<ILogger<ApprenticeController>>(),

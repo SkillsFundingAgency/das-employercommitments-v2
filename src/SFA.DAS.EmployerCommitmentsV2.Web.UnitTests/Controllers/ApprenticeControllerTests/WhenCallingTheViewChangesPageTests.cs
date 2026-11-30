@@ -47,6 +47,7 @@ public class WhenCallingTheViewChangesPageTestsFixture
 
         _controller = new ApprenticeController(mockMapper.Object,
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
+            Mock.Of<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>(),
             Mock.Of<ICommitmentsApiClient>(),
             _cacheStorageService.Object,
             Mock.Of<ILogger<ApprenticeController>>(),

@@ -15,6 +15,7 @@ public class WhenPostingWhenDidThisApprenticeshipStop : ApprenticeControllerTest
     {
         Controller = new ApprenticeController(Mock.Of<IModelMapper>(),
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
+            Mock.Of<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>(),
             Mock.Of<ICommitmentsApiClient>(),
             Mock.Of<ICacheStorageService>(),
             Mock.Of<ILogger<ApprenticeController>>(),

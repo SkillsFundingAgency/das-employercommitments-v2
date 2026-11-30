@@ -24,6 +24,7 @@ public class WhenPostingConfirmWhenApprenticeshipStoppedChangesTests : Apprentic
 
         Controller = new ApprenticeController(MockModelMapper.Object,
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
+            Mock.Of<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>(),
             MockCommitmentsApiClient.Object,
             CacheStorageService.Object,
             Mock.Of<ILogger<ApprenticeController>>(),

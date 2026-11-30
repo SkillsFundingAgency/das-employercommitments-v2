@@ -23,6 +23,7 @@ public class WhenRequestingChangeStatusPage : ApprenticeControllerTestBase
 
         Controller = new ApprenticeController(MockModelMapper.Object,
             MockCookieStorageService.Object,
+            Mock.Of<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>(),
             MockCommitmentsApiClient.Object,
             CacheStorageService.Object,
             Mock.Of<ILogger<ApprenticeController>>(),
