@@ -36,7 +36,14 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
             .With(x => x.TotalNumberOfRecords, 120)
             .With(x => x.TotalChangeHistory, 200)
             .With(x => x.PageNumber, 1)
-            .With(x => x.ChangeHistoryFiltersValue, new ChangeHistoryFiltersValue { ProviderNames = ["Provider A", "Provider B"] })
+            .With(x => x.ChangeHistoryFiltersValue, new ChangeHistoryFiltersValue
+            {
+                Providers =
+                [
+                    new ChangeHistoryProvider { Ukprn = 10000002, Name = "Provider 1" },
+                    new ChangeHistoryProvider { Ukprn = 10000001, Name = "Provider 2" }
+                ]
+            })
             .Create();
 
         _mockEncodingService = new Mock<IEncodingService>();
@@ -64,7 +71,7 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
         _capturedApiRequest.SortField.Should().Be(_request.SortField);
         _capturedApiRequest.ReverseSort.Should().Be(_request.ReverseSort);
         _capturedApiRequest.SearchTerm.Should().Be(_request.SearchTerm);
-        _capturedApiRequest.SelectedProvider.Should().Be(_request.SelectedProvider);
+        _capturedApiRequest.SelectedProviderUkprn.Should().Be(_request.SelectedProviderUkprn);
         _capturedApiRequest.SelectedDecision.Should().Be(_request.SelectedDecision);
     }
 
@@ -94,7 +101,6 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
         var viewModel = await _mapper.Map(_request);
 
         viewModel.FilterModel.TotalCount.Should().Be(120);
-        viewModel.FilterModel.TotalNumberOfHistoryRecordsFound.Should().Be(120);
         viewModel.FilterModel.PageSize.Should().Be(Constants.ChangeHistory.NumberOfChangesPerPage);
         viewModel.FilterModel.TotalPages.Should().Be(3);
     }
@@ -117,11 +123,12 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
 
         viewModel.AccountHashedId.Should().Be(_request.AccountHashedId);
         viewModel.FilterModel.SearchTerm.Should().Be(_request.SearchTerm);
-        viewModel.FilterModel.SelectedProvider.Should().Be(_request.SelectedProvider);
+        viewModel.FilterModel.SelectedProviderUkprn.Should().Be(_request.SelectedProviderUkprn);
         viewModel.FilterModel.SelectedDecision.Should().Be(_request.SelectedDecision);
         viewModel.FilterModel.SortField.Should().Be(_request.SortField);
         viewModel.FilterModel.ReverseSort.Should().Be(_request.ReverseSort);
-        viewModel.FilterModel.ProviderFilters.Should().Equal("Provider A", "Provider B");
+        viewModel.FilterModel.ProviderFilters.Select(p => p.Name).Should().Equal("Provider 1", "Provider 2");
+        viewModel.FilterModel.ProviderFilters.Select(p => p.Ukprn).Should().Equal(10000002, 10000001);
         viewModel.FilterModel.DecisionFilters.Should().Equal(
             LearningChangeType.AutoApproved,
             LearningChangeType.Rejected,

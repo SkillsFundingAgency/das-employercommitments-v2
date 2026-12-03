@@ -107,7 +107,6 @@ public class WhenSelectingCourseOnEditApprenticeshipFixture
         Sut = new ApprenticeController(
             ModelMapperMock.Object,
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
-            Mock.Of<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>(),
             CommitmentsApiClientMock.Object,
             CacheStorageServiceMock.Object,
             Mock.Of<ILogger<ApprenticeController>>(),

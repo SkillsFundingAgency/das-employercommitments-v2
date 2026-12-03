@@ -12,5 +12,11 @@ public class GetAllChangeHistoryResponse
 
 public class ChangeHistoryFiltersValue
 {
-    public List<string> ProviderNames { get; set; } = [];
+    public List<ChangeHistoryProvider> Providers { get; set; } = [];
+}
+
+public class ChangeHistoryProvider
+{
+    public long Ukprn { get; set; }
+    public string Name { get; set; }
 }

@@ -10,21 +10,43 @@ public class GetAllChangeHistoryListViewModel
     public string AccountHashedId { get; set; }
     public DateTime? AvailableFrom { get; set; }
     public bool ShowAvailableFrom => AvailableFrom.HasValue;
-    public string SortedByHeaderClassName { get; set; }
     public GetAllChangeHistoryFilterModel FilterModel { get; set; }
-    
-    public void SortedByHeader()
+
+    public string SortedByHeaderClassName
     {
-        SortedByHeaderClassName += HeaderClassName;
-        if (FilterModel.ReverseSort)
+        get
         {
-            SortedByHeaderClassName += " das-table__sort--desc";
-        }
-        else 
-        {
-            SortedByHeaderClassName += " das-table__sort--asc";
+            var sortedByHeaderClassName = HeaderClassName;
+
+            if (FilterModel?.ReverseSort == true)
+            {
+                sortedByHeaderClassName += " das-table__sort--desc";
+            }
+            else
+            {
+                sortedByHeaderClassName += " das-table__sort--asc";
+            }
+
+            return sortedByHeaderClassName;
         }
     }
+
+    public bool IsSortedBy(string sortField) =>
+        !string.IsNullOrEmpty(FilterModel?.SortField)
+        && string.Equals(FilterModel.SortField, sortField, StringComparison.OrdinalIgnoreCase);
+
+    public string GetSortHeaderClass(string sortField) =>
+        IsSortedBy(sortField) ? SortedByHeaderClassName : HeaderClassName;
+
+    public string AriaSortValue => FilterModel?.ReverseSort == true ? "descending" : "ascending";
+
+    private const string AppliedDateSortField = "AppliedDate";
+
+    public string AriaSortHelp => IsSortedBy(AppliedDateSortField)
+        ? (FilterModel.ReverseSort ? "newest first" : "oldest first")
+        : (FilterModel?.ReverseSort == true ? "Z to A" : "A to Z");
+
+    public string GetAriaSort(string sortField) => IsSortedBy(sortField) ? AriaSortValue : null;
 }
 
 public class GetAllChangeHistoryViewModel

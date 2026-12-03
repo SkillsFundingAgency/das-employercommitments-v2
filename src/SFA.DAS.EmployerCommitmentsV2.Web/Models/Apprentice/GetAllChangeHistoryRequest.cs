@@ -23,7 +23,6 @@ public class GetAllChangeHistoryRequest
     public string SortField { get; set; }
     public bool ReverseSort { get; set; }
     public string SearchTerm { get; set; }
-    public string SelectedProvider { get; set; }
+    public long? SelectedProviderUkprn { get; set; }
     public LearningChangeType? SelectedDecision { get; set; }
-    public bool FromSearch { get; set; }
 }

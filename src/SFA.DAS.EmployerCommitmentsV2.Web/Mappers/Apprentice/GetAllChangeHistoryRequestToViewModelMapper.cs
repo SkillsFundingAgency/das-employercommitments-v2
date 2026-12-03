@@ -34,7 +34,7 @@ public class GetAllChangeHistoryRequestToViewModelMapper : IMapper<GetAllChangeH
             source.SortField,
             source.ReverseSort,
             source.SearchTerm?.Trim(),
-            source.SelectedProvider,
+            source.SelectedProviderUkprn,
             source.SelectedDecision);
 
         var changeHistory = await _client.GetChangeHistoryForEmployer(request);
@@ -49,14 +49,13 @@ public class GetAllChangeHistoryRequestToViewModelMapper : IMapper<GetAllChangeH
             PageNumber = changeHistory?.PageNumber > 0 ? changeHistory.PageNumber : pageNumber,
             PageSize = pageSize,
             TotalCount = changeHistory?.TotalNumberOfRecords ?? 0,
-            TotalNumberOfHistoryRecordsFound = changeHistory?.TotalNumberOfRecords ?? 0,
             TotalChangeHistory = changeHistory?.TotalChangeHistory ?? 0,
             SearchTerm = source.SearchTerm,
             SortField = source.SortField,
             ReverseSort = source.ReverseSort,
-            SelectedProvider = source.SelectedProvider,
+            SelectedProviderUkprn = source.SelectedProviderUkprn,
             SelectedDecision = source.SelectedDecision,
-            ProviderFilters = changeHistory?.ChangeHistoryFiltersValue?.ProviderNames ?? new List<string>(),
+            ProviderFilters = changeHistory?.ChangeHistoryFiltersValue?.Providers ?? new List<ChangeHistoryProvider>(),
             DecisionFilters = decisionFilters
         };
 

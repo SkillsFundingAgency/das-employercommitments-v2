@@ -29,7 +29,6 @@ namespace SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 public class ApprenticeController(
     IModelMapper modelMapper,
     Interfaces.ICookieStorageService<IndexRequest> cookieStorage,
-    Interfaces.ICookieStorageService<GetAllChangeHistoryRequest> changeHistoryCookieStorage,
     ICommitmentsApiClient commitmentsApiClient,
     ICacheStorageService cacheStorageService,
     ILogger<ApprenticeController> logger,
@@ -1270,25 +1269,7 @@ public class ApprenticeController(
     [HttpGet]
     public async Task<IActionResult> GetAllChangeHistory(GetAllChangeHistoryRequest request)
     {
-        GetAllChangeHistoryRequest savedRequest = null;
-
-        if (request.FromSearch)
-        {
-            savedRequest = changeHistoryCookieStorage.Get(CookieNames.GetAllChangeHistory);
-
-            if (savedRequest != null)
-            {
-                request = savedRequest;
-            }
-        }
-
-        if (savedRequest == null)
-        {
-            changeHistoryCookieStorage.Update(CookieNames.GetAllChangeHistory, request);
-        }
-
         var viewModel = await modelMapper.Map<GetAllChangeHistoryListViewModel>(request);
-        viewModel.SortedByHeader();
         return View(viewModel);
     }
 

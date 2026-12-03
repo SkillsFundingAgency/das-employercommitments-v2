@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using FluentAssertions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -20,7 +21,10 @@ public class GetAllChangeHistoryResponseDeserializationTests
               "pageNumber": 2,
               "availableFrom": "2026-03-15T10:22:00",
               "changeHistoryFiltersValue": {
-                "providerNames": [ "Provider A", "Provider B" ]
+                "providers": [
+                  { "ukprn": 10000001, "name": "Provider A" },
+                  { "ukprn": 10000002, "name": "Provider B" }
+                ]
               }
             }
             """;
@@ -33,6 +37,7 @@ public class GetAllChangeHistoryResponseDeserializationTests
         result.TotalChangeHistory.Should().Be(456);
         result.PageNumber.Should().Be(2);
         result.AvailableFrom.Should().Be(new DateTime(2026, 3, 15, 10, 22, 0));
-        result.ChangeHistoryFiltersValue.ProviderNames.Should().Equal("Provider A", "Provider B");
+        result.ChangeHistoryFiltersValue.Providers.Select(p => p.Ukprn).Should().Equal(10000001, 10000002);
+        result.ChangeHistoryFiltersValue.Providers.Select(p => p.Name).Should().Equal("Provider A", "Provider B");
     }
 }

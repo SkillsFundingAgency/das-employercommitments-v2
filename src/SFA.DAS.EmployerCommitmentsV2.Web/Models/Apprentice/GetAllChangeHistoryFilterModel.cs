@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Html;
 using SFA.DAS.EmployerCommitmentsV2.Enums;
+using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
 using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Shared;
 
@@ -11,14 +12,18 @@ public class GetAllChangeHistoryFilterModel : IFilterModel
     public int PageSize { get; set; }
     public int TotalCount { get; set; }
     public string SearchTerm { get; set; }
-    public string SelectedProvider { get; set; }
+    public long? SelectedProviderUkprn { get; set; }
     public LearningChangeType? SelectedDecision { get; set; }
     public int TotalChangeHistory { get; set; }
     
     public string SortField { get; set; }
     public bool ReverseSort { get; set; }
 
-    public IEnumerable<string> ProviderFilters { get; set; } = new List<string>();
+    public IEnumerable<ChangeHistoryProvider> ProviderFilters { get; set; } = new List<ChangeHistoryProvider>();
+
+    public string SelectedProviderName => SelectedProviderUkprn.HasValue
+        ? ProviderFilters?.FirstOrDefault(p => p.Ukprn == SelectedProviderUkprn.Value)?.Name
+        : null;
     public IEnumerable<LearningChangeType> DecisionFilters { get; set; } = new List<LearningChangeType>();
 
     public bool HasNoChangeHistory => TotalChangeHistory == 0;
@@ -26,7 +31,7 @@ public class GetAllChangeHistoryFilterModel : IFilterModel
 
 
     public bool SearchOrFiltersApplied => !string.IsNullOrWhiteSpace(SearchTerm)
-                                          || !string.IsNullOrWhiteSpace(SelectedProvider)
+                                          || SelectedProviderUkprn.HasValue
                                           || SelectedDecision.HasValue;
     public HtmlString FiltersUsedMessage => this.GetFiltersUsedMessage();
 
@@ -38,9 +43,9 @@ public class GetAllChangeHistoryFilterModel : IFilterModel
             filters.Add($"‘{WebUtility.HtmlEncode(SearchTerm)}’");
         }
 
-        if (!string.IsNullOrWhiteSpace(SelectedProvider))
+        if (SelectedProviderUkprn.HasValue)
         {
-            filters.Add(WebUtility.HtmlEncode(SelectedProvider));
+            filters.Add(WebUtility.HtmlEncode(SelectedProviderName ?? SelectedProviderUkprn.Value.ToString()));
         }
 
         if (SelectedDecision.HasValue)
@@ -58,8 +63,6 @@ public class GetAllChangeHistoryFilterModel : IFilterModel
 
     public IEnumerable<PageLink> PageLinks => PaginationHelper.BuildPageLinks(PageNumber, TotalPages, BuildPagedRouteData);
 
-    public int TotalNumberOfHistoryRecordsFound { get; set; }
-
     public Dictionary<string, string> RouteData => BuildRouteData();
 
     private Dictionary<string, string> BuildRouteData()
@@ -71,9 +74,9 @@ public class GetAllChangeHistoryFilterModel : IFilterModel
             routeData.Add(nameof(SearchTerm), SearchTerm);
         }
 
-        if (!string.IsNullOrWhiteSpace(SelectedProvider))
+        if (SelectedProviderUkprn.HasValue)
         {
-            routeData.Add(nameof(SelectedProvider), SelectedProvider);
+            routeData.Add(nameof(SelectedProviderUkprn), SelectedProviderUkprn.Value.ToString());
         }
 
         if (SelectedDecision.HasValue)

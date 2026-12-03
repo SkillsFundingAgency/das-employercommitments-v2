@@ -39,18 +39,18 @@
                 <div class="govuk-grid-row">
                     <div class="govuk-grid-column-one-third">
                         <div class="govuk-form-group">
-                            <label class="govuk-label" for="selectedProvider">Training provider</label>
-                            <select class="govuk-select govuk-!-width-full" id="selectedProvider" name="selectedProvider">
+                            <label class="govuk-label" for="selectedProviderUkprn">Training provider</label>
+                            <select class="govuk-select govuk-!-width-full" id="selectedProviderUkprn" name="selectedProviderUkprn">
                                 <option label="All" aria-label="All training providers" value="">All</option>
                                 @foreach (var provider in Model.FilterModel.ProviderFilters)
                                 {
-                                    if (provider == Model.FilterModel.SelectedProvider)
+                                    if (provider.Ukprn == Model.FilterModel.SelectedProviderUkprn)
                                     {
-                                        <option label="@provider" value="@provider" selected="selected">@provider</option>
+                                        <option label="@provider.Name" value="@provider.Ukprn" selected="selected">@provider.Name</option>
                                     }
                                     else
                                     {
-                                        <option label="@provider" value="@provider">@provider</option>
+                                        <option label="@provider.Name" value="@provider.Ukprn">@provider.Name</option>
                                     }
                                 }
                             </select>
@@ -90,7 +90,7 @@
     </div>
     <div class="govuk-grid-row govuk-!-margin-bottom-2">
         <div class="govuk-grid-column-two-thirds">
-            <p class="govuk-body">@Model.FilterModel.TotalNumberOfHistoryRecordsFound learner record@(Model.FilterModel.TotalNumberOfHistoryRecordsFound != 1 ? "s" : null) @Model.FilterModel.FiltersUsedMessage</p>
+            <p class="govuk-body">@Model.FilterModel.TotalCount change@(Model.FilterModel.TotalCount != 1 ? "s" : null) @Model.FilterModel.FiltersUsedMessage</p>
         </div>
     </div>
 }
@@ -98,7 +98,7 @@ else
 {
     <div class="govuk-grid-row govuk-!-margin-bottom-2">
         <div class="govuk-grid-column-two-thirds">
-            <p class="govuk-body">@Model.FilterModel.TotalNumberOfHistoryRecordsFound learner record@(Model.FilterModel.TotalNumberOfHistoryRecordsFound != 1 ? "s" : null)</p>
+            <p class="govuk-body">@Model.FilterModel.TotalCount change@(Model.FilterModel.TotalCount != 1 ? "s" : null)</p>
         </div>
     </div>
 }
@@ -118,28 +118,43 @@ else if (Model.FilterModel.HasNoFilteredResults)
     <table class="govuk-table das-table--condensed das-table--responsive das-table--double-arrows">
         <thead class="govuk-table__head">
             <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">
-                    <a class="@(Model.FilterModel.SortField == "AppliedDate" ? Model.SortedByHeaderClassName : GetAllChangeHistoryListViewModel.HeaderClassName)"
+                <th scope="col" class="govuk-table__header" aria-sort="@Model.GetAriaSort("AppliedDate")">
+                    <a data-sort-field="AppliedDate"
+                       class="@Model.GetSortHeaderClass("AppliedDate")"
                        asp-route="@RouteNames.ApprenticesChangeHistory"
                        asp-all-route-data="@Model.FilterModel.BuildSortRouteData("AppliedDate")"
                        title="Sort the table by date of change">
                         Date of change
+                        @if (Model.IsSortedBy("AppliedDate"))
+                        {
+                            <span class="govuk-visually-hidden">, sorted @Model.AriaSortHelp</span>
+                        }
                     </a>
                 </th>
-                <th scope="col" class="govuk-table__header">
-                    <a class="@(Model.FilterModel.SortField == "LearnerName" ? Model.SortedByHeaderClassName : GetAllChangeHistoryListViewModel.HeaderClassName)"
+                <th scope="col" class="govuk-table__header" aria-sort="@Model.GetAriaSort("LearnerName")">
+                    <a data-sort-field="LearnerName"
+                       class="@Model.GetSortHeaderClass("LearnerName")"
                        asp-route="@RouteNames.ApprenticesChangeHistory"
                        asp-all-route-data="@Model.FilterModel.BuildSortRouteData("LearnerName")"
                        title="Sort the table by name">
                         Name
+                        @if (Model.IsSortedBy("LearnerName"))
+                        {
+                            <span class="govuk-visually-hidden">, sorted @Model.AriaSortHelp</span>
+                        }
                     </a>
                 </th>
-                <th scope="col" class="govuk-table__header">
-                    <a class="@(Model.FilterModel.SortField == "ProviderName" ? Model.SortedByHeaderClassName : GetAllChangeHistoryListViewModel.HeaderClassName)"
+                <th scope="col" class="govuk-table__header" aria-sort="@Model.GetAriaSort("ProviderName")">
+                    <a data-sort-field="ProviderName"
+                       class="@Model.GetSortHeaderClass("ProviderName")"
                        asp-route="@RouteNames.ApprenticesChangeHistory"
                        asp-all-route-data="@Model.FilterModel.BuildSortRouteData("ProviderName")"
                        title="Sort the table by provider">
                         Provider
+                        @if (Model.IsSortedBy("ProviderName"))
+                        {
+                            <span class="govuk-visually-hidden">, sorted @Model.AriaSortHelp</span>
+                        }
                     </a>
                 </th>
                 <th scope="col" class="govuk-table__header">
@@ -195,4 +210,27 @@ else if (Model.FilterModel.HasNoFilteredResults)
     <a class="govuk-back-link" asp-route="@RouteNames.ApprenticesIndex" asp-route-accountHashedId="@Model.AccountHashedId">
         Back
     </a>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var params = new URLSearchParams(window.location.search);
+            var sortField = null;
+            params.forEach(function (value, key) {
+                if (key.toLowerCase() === 'sortfield') { sortField = value; }
+            });
+            if (!sortField) {
+                return;
+            }
+
+            var links = document.querySelectorAll('[data-sort-field]');
+            for (var i = 0; i < links.length; i++) {
+                if (links[i].getAttribute('data-sort-field').toLowerCase() === sortField.toLowerCase()) {
+                    links[i].focus({ focusVisible: true });
+                    return;
+                }
+            }
+        });
+    </script>
 }

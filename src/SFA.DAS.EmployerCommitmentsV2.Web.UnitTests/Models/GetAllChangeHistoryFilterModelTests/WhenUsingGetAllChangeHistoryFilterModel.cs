@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Html;
 using SFA.DAS.EmployerCommitmentsV2.Enums;
+using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Models.GetAllChangeHistoryFilterModelTests;
@@ -18,14 +19,14 @@ public class WhenUsingGetAllChangeHistoryFilterModel
     }
 
     [TestCase("term", null, null)]
-    [TestCase(null, "Provider A", null)]
+    [TestCase(null, 10000001L, null)]
     [TestCase(null, null, LearningChangeType.ManualUpdate)]
-    public void AndAnyFilterSet_ThenSearchOrFiltersAppliedIsTrue(string searchTerm, string provider, LearningChangeType? decision)
+    public void AndAnyFilterSet_ThenSearchOrFiltersAppliedIsTrue(string searchTerm, long? providerUkprn, LearningChangeType? decision)
     {
         var model = new GetAllChangeHistoryFilterModel
         {
             SearchTerm = searchTerm,
-            SelectedProvider = provider,
+            SelectedProviderUkprn = providerUkprn,
             SelectedDecision = decision
         };
 
@@ -38,7 +39,8 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         var model = new GetAllChangeHistoryFilterModel
         {
             SearchTerm = "smith",
-            SelectedProvider = "Provider A",
+            SelectedProviderUkprn = 10000001,
+            ProviderFilters = [new ChangeHistoryProvider { Ukprn = 10000001, Name = "Provider A" }],
             SelectedDecision = LearningChangeType.EmployerApproved
         };
 
@@ -52,7 +54,8 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         var model = new GetAllChangeHistoryFilterModel
         {
             SearchTerm = "<b>",
-            SelectedProvider = "<i>"
+            SelectedProviderUkprn = 10000001,
+            ProviderFilters = [new ChangeHistoryProvider { Ukprn = 10000001, Name = "<i>" }]
         };
 
         model.GetUsedFilters().Should().Equal("‘&lt;b&gt;’", "&lt;i&gt;");
@@ -88,7 +91,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         var model = new GetAllChangeHistoryFilterModel
         {
             AccountHashedId = "ABC123",
-            SelectedProvider = "Provider A",
+            SelectedProviderUkprn = 10000001,
             SelectedDecision = LearningChangeType.Rejected,
             PageSize = 50
         };
@@ -96,7 +99,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         model.RouteData.Should().BeEquivalentTo(new Dictionary<string, string>
         {
             { "AccountHashedId", "ABC123" },
-            { "SelectedProvider", "Provider A" },
+            { "SelectedProviderUkprn", "10000001" },
             { "SelectedDecision", "Rejected" },
             { "PageSize", "50" }
         });
@@ -109,7 +112,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         {
             AccountHashedId = "ABC123",
             SearchTerm = "smith",
-            SelectedProvider = "Provider A",
+            SelectedProviderUkprn = 10000001,
             SelectedDecision = LearningChangeType.Rejected,
             SortField = "AppliedDate",
             ReverseSort = true,
@@ -125,7 +128,8 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         {
             link.RouteData["AccountHashedId"].Should().Be("ABC123");
             link.RouteData["SearchTerm"].Should().Be("smith");
-            link.RouteData["SelectedProvider"].Should().Be("Provider A");
+            link.RouteData["SelectedProviderUkprn"].Should().Be("10000001");
+            link.RouteData.Should().NotContainKey("SelectedProvider");
             link.RouteData["SelectedDecision"].Should().Be("Rejected");
             link.RouteData["PageSize"].Should().Be("50");
             link.RouteData["SortField"].Should().Be("AppliedDate");
@@ -170,12 +174,17 @@ public class WhenUsingGetAllChangeHistoryFilterModel
     [TestCase("ProviderName", false, "ProviderName", "True")]
     [TestCase("providername", false, "ProviderName", "True")]
     [TestCase("ProviderName", true, "ProviderName", "False")]
+    [TestCase(null, false, "AppliedDate", "False")]
+    [TestCase("LearnerName", false, "AppliedDate", "False")]
+    [TestCase("AppliedDate", false, "AppliedDate", "True")]
+    [TestCase("AppliedDate", true, "AppliedDate", "False")]
     public void ThenSortRouteDataTogglesReverseSortForSameField(string currentSort, bool currentReverse, string newSort, string expectedReverse)
     {
         var model = new GetAllChangeHistoryFilterModel
         {
             AccountHashedId = "ABC123",
             SearchTerm = "smith",
+            SelectedProviderUkprn = 10000001,
             SortField = currentSort,
             ReverseSort = currentReverse
         };
@@ -185,7 +194,62 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         routeData["SortField"].Should().Be(newSort);
         routeData["ReverseSort"].Should().Be(expectedReverse);
         routeData["SearchTerm"].Should().Be("smith");
+        routeData["SelectedProviderUkprn"].Should().Be("10000001");
         routeData["AccountHashedId"].Should().Be("ABC123");
         routeData.Should().NotContainKey("PageNumber");
+    }
+
+    [Test]
+    public void AndSelectedUkprnNotInProviders_ThenSelectedProviderNameIsNull()
+    {
+        var model = new GetAllChangeHistoryFilterModel
+        {
+            SelectedProviderUkprn = 99,
+            ProviderFilters = [new ChangeHistoryProvider { Ukprn = 1, Name = "Provider A" }]
+        };
+
+        model.SelectedProviderName.Should().BeNull();
+    }
+
+    [TestCase("AppliedDate", false, "AppliedDate", "ascending")]
+    [TestCase("applieddate", false, "AppliedDate", "ascending")]
+    [TestCase("AppliedDate", true, "AppliedDate", "descending")]
+    [TestCase("AppliedDate", false, "LearnerName", null)]
+    [TestCase(null, false, "AppliedDate", null)]
+    public void ThenAriaSortIsSetOnlyOnActiveColumnIgnoringCase(string sortField, bool reverseSort, string column, string expected)
+    {
+        var viewModel = new GetAllChangeHistoryListViewModel
+        {
+            FilterModel = new GetAllChangeHistoryFilterModel { SortField = sortField, ReverseSort = reverseSort }
+        };
+
+        viewModel.GetAriaSort(column).Should().Be(expected);
+    }
+
+    [TestCase("applieddate", true, "das-table__sort das-table__sort--desc")]
+    [TestCase("LEARNERNAME", false, "das-table__sort")]
+    public void ThenSortHeaderClassMatchesActiveColumnIgnoringCase(string sortField, bool reverseSort, string expectedAppliedDateClass)
+    {
+        var viewModel = new GetAllChangeHistoryListViewModel
+        {
+            FilterModel = new GetAllChangeHistoryFilterModel { SortField = sortField, ReverseSort = reverseSort }
+        };
+
+        viewModel.GetSortHeaderClass("AppliedDate").Should().Be(expectedAppliedDateClass);
+    }
+
+    [TestCase("LearnerName", false, "ascending", "A to Z")]
+    [TestCase("ProviderName", true, "descending", "Z to A")]
+    [TestCase("AppliedDate", false, "ascending", "oldest first")]
+    [TestCase("applieddate", true, "descending", "newest first")]
+    public void ThenAriaSortHelpDescribesCurrentDirection(string sortField, bool reverseSort, string expected, string expectedHelp)
+    {
+        var viewModel = new GetAllChangeHistoryListViewModel
+        {
+            FilterModel = new GetAllChangeHistoryFilterModel { SortField = sortField, ReverseSort = reverseSort }
+        };
+
+        viewModel.AriaSortValue.Should().Be(expected);
+        viewModel.AriaSortHelp.Should().Be(expectedHelp);
     }
 }

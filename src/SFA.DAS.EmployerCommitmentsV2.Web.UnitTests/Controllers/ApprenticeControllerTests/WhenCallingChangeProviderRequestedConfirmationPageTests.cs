@@ -51,7 +51,6 @@ public class WhenCallingChangeProviderRequestedConfirmationPageTestsFixture
 
         _controller = new ApprenticeController(_mockMapper.Object,
             Mock.Of<Interfaces.ICookieStorageService<IndexRequest>>(),
-            Mock.Of<Interfaces.ICookieStorageService<GetAllChangeHistoryRequest>>(),
             Mock.Of<ICommitmentsApiClient>(),
             _cacheStorageService.Object,
             Mock.Of<ILogger<ApprenticeController>>(),

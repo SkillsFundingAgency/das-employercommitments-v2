@@ -18,7 +18,7 @@ public class GetAllChangeHistoryRequestTests
     [Test]
     public void AndAllValuesSet_ThenUrlContainsAllQueryParameters()
     {
-        var request = new GetAllChangeHistoryRequest(123, 2, 50, "AppliedDate", true, "smith", "Provider A", LearningChangeType.EmployerRejected);
+        var request = new GetAllChangeHistoryRequest(123, 2, 50, "AppliedDate", true, "smith", 10000001, LearningChangeType.EmployerRejected);
 
         var url = request.GetUrl;
 
@@ -28,7 +28,8 @@ public class GetAllChangeHistoryRequestTests
         url.Should().Contain("sortField=AppliedDate");
         url.Should().Contain("reverseSort=true");
         url.Should().Contain("searchTerm=smith");
-        url.Should().Contain("selectedProvider=Provider%20A");
+        url.Should().Contain("selectedProviderUkprn=10000001");
+        url.Should().NotContain("selectedProvider=");
         url.Should().Contain("selectedDecision=EmployerRejected");
     }
 
@@ -43,18 +44,25 @@ public class GetAllChangeHistoryRequestTests
     [Test]
     public void AndValuesNeedEncoding_ThenTheyAreEncodedAndSearchIsTrimmed()
     {
-        var request = new GetAllChangeHistoryRequest(123, 1, 50, null, false, "  O'Neil & Co  ", "A&B Training", null);
+        var request = new GetAllChangeHistoryRequest(123, 1, 50, null, false, "  O'Neil & Co  ", null, null);
 
-        var url = request.GetUrl;
+                    var url = request.GetUrl;
 
-        url.Should().Contain("searchTerm=O%27Neil%20%26%20Co");
-        url.Should().Contain("selectedProvider=A%26B%20Training");
-    }
+                    url.Should().Contain("searchTerm=O%27Neil%20%26%20Co");
+                }
+
+                [Test]
+                public void AndNoProviderUkprn_ThenSelectedProviderUkprnIsLeftOut()
+                {
+                    var request = new GetAllChangeHistoryRequest(123, 1, 50, null, false, null, null, null);
+
+                    request.GetUrl.Should().NotContain("selectedProvider");
+                }
 
     [Test]
     public void AndOptionalValuesAreEmptyOrWhitespace_ThenTheyAreLeftOut()
     {
-        var request = new GetAllChangeHistoryRequest(123, 1, 50, "", false, "   ", "", null);
+        var request = new GetAllChangeHistoryRequest(123, 1, 50, "", false, "   ", null, null);
 
         var url = request.GetUrl;
 
