@@ -67,7 +67,7 @@ public interface IApprovalsApiClient
 
     Task<GetChangeHistoryResponse> GetChangeHistory(long apprenticeshipId, CancellationToken cancellationToken = default);
 
-    Task<GetAllChangeHistoryResponse> GetChangeHistoryForEmployer(long accountId, CancellationToken cancellationToken = default);
+    Task<GetAllChangeHistoryResponse> GetChangeHistoryForEmployer(GetAllChangeHistoryRequest request, CancellationToken cancellationToken = default);
 
     Task<GetApprenticeshipsResponse> GetApprenticeships(GetApprenticeshipsRequest request, CancellationToken cancellationToken = default);
 

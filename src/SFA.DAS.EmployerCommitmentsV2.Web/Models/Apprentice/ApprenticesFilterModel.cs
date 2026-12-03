@@ -1,11 +1,12 @@
 ﻿using Microsoft.AspNetCore.Html;
+using SFA.DAS.CommitmentsV2.Shared.Extensions;
 using SFA.DAS.CommitmentsV2.Types;
 using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Shared;
 using AlertType = SFA.DAS.EmployerCommitmentsV2.Enums;
 namespace SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
-public class ApprenticesFilterModel
+public class ApprenticesFilterModel : IFilterModel
 {
     public string AccountHashedId { get; set; }
     public int PageNumber { get; set; } = 1;
@@ -48,6 +49,47 @@ public class ApprenticesFilterModel
                                           || SelectedApprenticeConfirmation.HasValue;
 
     public HtmlString FiltersUsedMessage => this.GetFiltersUsedMessage();
+
+    public IList<string> GetUsedFilters()
+    {
+        var filters = new List<string>();
+        if (!string.IsNullOrWhiteSpace(SearchTerm))
+        {
+            filters.Add($"‘{WebUtility.HtmlEncode(SearchTerm)}’");
+        }
+
+        if (!string.IsNullOrWhiteSpace(SelectedProvider))
+        {
+            filters.Add(WebUtility.HtmlEncode(SelectedProvider));
+        }
+
+        if (!string.IsNullOrWhiteSpace(SelectedCourse))
+        {
+            filters.Add(WebUtility.HtmlEncode(SelectedCourse));
+        }
+
+        if (SelectedStatus.HasValue)
+        {
+            filters.Add(SelectedStatus.Value.GetDescription());
+        }
+
+        if (SelectedEndDate.HasValue)
+        {
+            filters.Add(SelectedEndDate.Value.ToGdsFormatWithoutDay());
+        }
+
+        if (SelectedAlert.HasValue)
+        {
+            filters.Add(SelectedAlert.Value.GetDescription());
+        }
+
+        if (SelectedApprenticeConfirmation.HasValue)
+        {
+            filters.Add(WebUtility.HtmlEncode(SelectedApprenticeConfirmation.Value.GetDescription()));
+        }
+
+        return filters;
+    }
 
     public int TotalNumberOfApprenticeships { get; set; }
     public int TotalNumberOfApprenticeshipsFound { get; set; }

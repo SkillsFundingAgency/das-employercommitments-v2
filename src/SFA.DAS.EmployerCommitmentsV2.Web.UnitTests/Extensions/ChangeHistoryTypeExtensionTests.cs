@@ -1,6 +1,6 @@
 using FluentAssertions;
+using SFA.DAS.EmployerCommitmentsV2.Enums;
 using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
-using SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Extensions;
 
