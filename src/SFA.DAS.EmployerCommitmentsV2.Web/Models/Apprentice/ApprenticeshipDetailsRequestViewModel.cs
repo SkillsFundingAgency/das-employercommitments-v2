@@ -1,9 +1,9 @@
-﻿using System.Diagnostics;
-using SFA.DAS.Apprenticeships.Types;
-using SFA.DAS.CommitmentsV2.Shared.Extensions;
+﻿using SFA.DAS.CommitmentsV2.Shared.Extensions;
 using SFA.DAS.CommitmentsV2.Types;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
+using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 using LearningType = SFA.DAS.Common.Domain.Types.LearningType;
+using HiringPaymentStatusCode = SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice.HiringPaymentStatus;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
@@ -46,6 +46,18 @@ public class ApprenticeshipDetailsRequestViewModel : IAuthorizationContextModel
     public string EmployerReference { get; set; }
     public string CohortReference { get; set; }
     public string EmploymentStatus { get; set; }
+    public int? HiringPaymentStatus { get; set; }
+    public string HiringPaymentStatusDescription => 
+        HiringPaymentStatus.HasValue && Enum.IsDefined(typeof(HiringPaymentStatusCode), (HiringPaymentStatusCode)HiringPaymentStatus.Value)
+        ? ((HiringPaymentStatusCode)HiringPaymentStatus.Value).GetEnumDescription()
+        : string.Empty;
+    public bool HiringPaymentStatusHasLink => 
+        HiringPaymentStatus == (int)HiringPaymentStatusCode.PreEmploymentVerificationFailed
+        || HiringPaymentStatus == (int)HiringPaymentStatusCode.FirstInstalmentEmploymentVerificationFailed
+        || HiringPaymentStatus == (int)HiringPaymentStatusCode.SecondInstalmentEmploymentVerificationFailed;
+    public string HiringPaymentStatusDescriptionBeforeLink => HiringPaymentStatusHasLink
+            ? HiringPaymentStatusDescription.Split("contact us")[0]
+            : HiringPaymentStatusDescription;
     public bool EnableEdit { get; set; }
     public bool PendingDataLockRestart { get; set; }
     public bool PendingDataLockChange { get; set; }
