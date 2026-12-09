@@ -1,6 +1,6 @@
 using FluentAssertions;
+using SFA.DAS.EmployerCommitmentsV2.Enums;
 using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
-using SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Extensions;
 
@@ -14,8 +14,14 @@ public class ChangeHistoryTypeExtensionTests
     }
 
     [Test]
+    public void GetDisplayClass_WhenDeclined_ReturnsRedTag()
+    {
+        LearningChangeType.EmployerRejected.GetDisplayClass().Should().Be("govuk-tag--red");
+    }
+
+    [Test]
     public void GetEnumDescription_WhenAutoRejected_ReturnsAutoRejectedLabel()
     {
-        LearningChangeType.AutoRejected.GetEnumDescription().Should().Be("Auto-rejected");
+        LearningChangeType.AutoRejected.GetEnumDescription().Should().Be("Auto rejected");
     }
 }

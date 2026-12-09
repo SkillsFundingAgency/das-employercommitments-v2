@@ -39,7 +39,7 @@ public class WhenGettingAllChangeHistoryFixture : ApprenticeControllerTestFixtur
         _request = fixture.Create<GetAllChangeHistoryRequest>();
         _viewModel = fixture.Create<GetAllChangeHistoryListViewModel>();
 
-        MockMapper.Setup(m => m.Map<GetAllChangeHistoryListViewModel>(_request)).ReturnsAsync(_viewModel);
+        MockMapper.Setup(m => m.Map<GetAllChangeHistoryListViewModel>(It.IsAny<GetAllChangeHistoryRequest>())).ReturnsAsync(_viewModel);
     }
 
     public async Task<IActionResult> GetAllChangeHistory()

@@ -1,15 +1,14 @@
 ﻿using System.Text;
 using Microsoft.AspNetCore.Html;
-using SFA.DAS.CommitmentsV2.Shared.Extensions;
-using SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
+using SFA.DAS.EmployerCommitmentsV2.Web.Models.Shared;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 
 public static class FiltersMessageExtension
 {
-    public static HtmlString GetFiltersUsedMessage(this ApprenticesFilterModel model)
+    public static HtmlString GetFiltersUsedMessage(this IFilterModel model)
     {
-        var filters = BuildUsedFilterList(model);
+        var filters = model.GetUsedFilters();
 
         if (filters.Count == 0)
         {
@@ -28,46 +27,5 @@ public static class FiltersMessageExtension
         }
 
         return new HtmlString(message.ToString());
-    }
-
-    private static IList<string> BuildUsedFilterList(ApprenticesFilterModel model)
-    {
-        var filters = new List<string>();
-        if (!string.IsNullOrWhiteSpace(model.SearchTerm))
-        {
-            filters.Add($"‘{WebUtility.HtmlEncode(model.SearchTerm)}’");
-        }
-
-        if (!string.IsNullOrWhiteSpace(model.SelectedProvider))
-        {
-            filters.Add(WebUtility.HtmlEncode(model.SelectedProvider));
-        }
-
-        if (!string.IsNullOrWhiteSpace(model.SelectedCourse))
-        {
-            filters.Add(WebUtility.HtmlEncode(model.SelectedCourse));
-        }
-
-        if (model.SelectedStatus.HasValue)
-        {
-            filters.Add(model.SelectedStatus.Value.GetDescription());
-        }
-
-        if (model.SelectedEndDate.HasValue)
-        {
-            filters.Add(model.SelectedEndDate.Value.ToGdsFormatWithoutDay());
-        }
-
-        if (model.SelectedAlert.HasValue)
-        {
-            filters.Add(model.SelectedAlert.Value.GetDescription());
-        }
-
-        if (model.SelectedApprenticeConfirmation.HasValue)
-        {
-            filters.Add(WebUtility.HtmlEncode(model.SelectedApprenticeConfirmation.Value.GetDescription()));
-        }
-
-        return filters;
     }
 }

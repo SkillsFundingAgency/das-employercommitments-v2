@@ -172,14 +172,13 @@ public class ApprovalsApiClientTests
     }
 
     [Test, AutoData]
-    public async Task When_Calling_GetChangeHistoryForEmployer_Then_The_Data_Is_Returned(long id, GetAllChangeHistoryResponse response)
+    public async Task When_Calling_GetChangeHistoryForEmployer_Then_The_Data_Is_Returned(GetAllChangeHistoryRequest request, GetAllChangeHistoryResponse response)
     {
         var outerApiClient = new Mock<IOuterApiClient>();
-        var expectedUrl = $"employer/{id}/apprentices/change-history";
-        outerApiClient.Setup(x => x.Get<GetAllChangeHistoryResponse>(expectedUrl)).ReturnsAsync(response);
+        outerApiClient.Setup(x => x.Get<GetAllChangeHistoryResponse>(request.GetUrl)).ReturnsAsync(response);
         var approvalsApiClient = new ApprovalsApiClient(outerApiClient.Object);
 
-        var actual = await approvalsApiClient.GetChangeHistoryForEmployer(id);
+        var actual = await approvalsApiClient.GetChangeHistoryForEmployer(request);
 
         actual.Should().BeEquivalentTo(response);
     }
