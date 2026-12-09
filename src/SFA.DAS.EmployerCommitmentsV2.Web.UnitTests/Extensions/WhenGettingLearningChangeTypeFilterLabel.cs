@@ -7,9 +7,8 @@ namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Extensions;
 public class WhenGettingLearningChangeTypeFilterLabel
 {
     [TestCase(LearningChangeType.AutoApproved, "Auto approved")]
-    [TestCase(LearningChangeType.Rejected, "Rejected")]
-    [TestCase(LearningChangeType.EmployerApproved, "Employer approved")]
-    [TestCase(LearningChangeType.EmployerRejected, "Employer rejected")]
+    [TestCase(LearningChangeType.EmployerApproved, "Approved")]
+    [TestCase(LearningChangeType.EmployerRejected, "Declined")]
     [TestCase(LearningChangeType.ManualUpdate, "Manual update")]
     [TestCase(LearningChangeType.AutoRejected, "Auto rejected")]
     public void ThenReadableLabelIsReturned(LearningChangeType type, string expected)
@@ -18,7 +17,6 @@ public class WhenGettingLearningChangeTypeFilterLabel
     }
 
     [TestCase(LearningChangeType.AutoApproved, 0)]
-    [TestCase(LearningChangeType.Rejected, 1)]
     [TestCase(LearningChangeType.EmployerApproved, 2)]
     [TestCase(LearningChangeType.EmployerRejected, 3)]
     [TestCase(LearningChangeType.ManualUpdate, 4)]

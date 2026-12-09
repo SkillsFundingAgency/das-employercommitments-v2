@@ -9,9 +9,8 @@ public static class ChangeHistoryTypeExtension
         return changeType switch
         {
             LearningChangeType.AutoApproved => "Auto approved",
-            LearningChangeType.Rejected => "Rejected",
-            LearningChangeType.EmployerApproved => "Employer approved",
-            LearningChangeType.EmployerRejected => "Employer rejected",
+            LearningChangeType.EmployerRejected => "Declined",
+            LearningChangeType.EmployerApproved => "Approved",
             LearningChangeType.ManualUpdate => "Manual update",
             LearningChangeType.AutoRejected => "Auto rejected",
             _ => changeType.ToString(),
@@ -23,7 +22,7 @@ public static class ChangeHistoryTypeExtension
         return changeType switch
         {
             LearningChangeType.AutoApproved => "govuk-tag--grey",
-            LearningChangeType.Rejected or LearningChangeType.EmployerRejected or LearningChangeType.AutoRejected => "govuk-tag--red",
+            LearningChangeType.EmployerRejected or LearningChangeType.AutoRejected => "govuk-tag--red",
             LearningChangeType.EmployerApproved or LearningChangeType.ManualUpdate => "govuk-tag--green",
             _ => string.Empty,
         };

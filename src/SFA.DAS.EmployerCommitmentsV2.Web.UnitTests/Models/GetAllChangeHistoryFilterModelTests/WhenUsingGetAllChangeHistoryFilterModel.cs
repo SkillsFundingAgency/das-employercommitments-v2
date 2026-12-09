@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.AspNetCore.Html;
 using SFA.DAS.EmployerCommitmentsV2.Enums;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
@@ -45,7 +45,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         };
 
         model.FiltersUsedMessage.Value.Should()
-            .Be("matching <strong>‘smith’</strong>, <strong>Provider A</strong> and <strong>Employer approved</strong>");
+            .Be("matching <strong>‘smith’</strong>, <strong>Provider A</strong> and <strong>Approved</strong>");
     }
 
     [Test]
@@ -92,7 +92,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         {
             AccountHashedId = "ABC123",
             SelectedProviderUkprn = 10000001,
-            SelectedDecision = LearningChangeType.Rejected,
+            SelectedDecision = LearningChangeType.EmployerRejected,
             PageSize = 50
         };
 
@@ -100,7 +100,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
         {
             { "AccountHashedId", "ABC123" },
             { "SelectedProviderUkprn", "10000001" },
-            { "SelectedDecision", "Rejected" },
+            { "SelectedDecision", "EmployerRejected" },
             { "PageSize", "50" }
         });
     }
@@ -113,7 +113,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
             AccountHashedId = "ABC123",
             SearchTerm = "smith",
             SelectedProviderUkprn = 10000001,
-            SelectedDecision = LearningChangeType.Rejected,
+            SelectedDecision = LearningChangeType.EmployerRejected,
             SortField = "AppliedDate",
             ReverseSort = true,
             PageNumber = 2,
@@ -130,7 +130,7 @@ public class WhenUsingGetAllChangeHistoryFilterModel
             link.RouteData["SearchTerm"].Should().Be("smith");
             link.RouteData["SelectedProviderUkprn"].Should().Be("10000001");
             link.RouteData.Should().NotContainKey("SelectedProvider");
-            link.RouteData["SelectedDecision"].Should().Be("Rejected");
+            link.RouteData["SelectedDecision"].Should().Be("EmployerRejected");
             link.RouteData["PageSize"].Should().Be("50");
             link.RouteData["SortField"].Should().Be("AppliedDate");
             link.RouteData["ReverseSort"].Should().Be("True");

@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Enums;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
@@ -131,7 +131,6 @@ public class GetAllChangeHistoryRequestToViewModelMapperTests
         viewModel.FilterModel.ProviderFilters.Select(p => p.Ukprn).Should().Equal(10000002, 10000001);
         viewModel.FilterModel.DecisionFilters.Should().Equal(
             LearningChangeType.AutoApproved,
-            LearningChangeType.Rejected,
             LearningChangeType.EmployerApproved,
             LearningChangeType.EmployerRejected,
             LearningChangeType.ManualUpdate,

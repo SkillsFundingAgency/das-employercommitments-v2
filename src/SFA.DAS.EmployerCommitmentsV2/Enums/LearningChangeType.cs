@@ -7,9 +7,6 @@ public enum LearningChangeType : byte
     [Description("Auto approved")]
     AutoApproved = 0,
 
-    [Description("Declined")]
-    Rejected = 1,
-
     [Description("Approved")]
     EmployerApproved = 2,
 
@@ -19,6 +16,6 @@ public enum LearningChangeType : byte
     [Description("Manual update")]
     ManualUpdate = 4,
 
-    [Description("Auto-rejected")]
+    [Description("Auto rejected")]
     AutoRejected = 5
 }
