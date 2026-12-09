@@ -82,7 +82,8 @@ public class EditApprenticeshipRequestToViewModelMapper : IMapper<EditApprentice
             AccountLegalEntityHashedId = _encodingService.Encode(apprenticeship.AccountLegalEntityId, EncodingType.PublicAccountLegalEntityId),
             HasMultipleDeliveryModelOptions = editApprenticeship.HasMultipleDeliveryModelOptions,
             CacheKey = source.CacheKey,
-            LearningType = editApprenticeship.LearningType
+            LearningType = editApprenticeship.LearningType,
+            LockedManualFieldsAndFeatures = editApprenticeship.LockedManualFieldsAndFeatures ?? new List<ManualFieldOrFeature>()
         };
 
         return result;
