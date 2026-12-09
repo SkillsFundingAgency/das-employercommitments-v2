@@ -42,9 +42,9 @@ public class ApprenticeshipDetailsRequestViewModelTests
     [TestCase(5, "Not eligible: not employed")]
     [TestCase(6, "Eligible for second payment")]
     [TestCase(7, "Not eligible for second payment")]
-    [TestCase(8, "Could not complete pre-employment checks: contact us")]
-    [TestCase(9, "Could not complete employment checks: contact us")]
-    [TestCase(10, "Could not complete employment checks: contact us")]
+    [TestCase(8, "Could not complete pre-employment checks:")]
+    [TestCase(9, "Could not complete employment checks:")]
+    [TestCase(10, "Could not complete employment checks:")]
     [TestCase(99, "")]
     public void HiringPaymentStatusDescription_IsMappedFromStatus(int status, string expectedDescription)
     {
@@ -53,9 +53,9 @@ public class ApprenticeshipDetailsRequestViewModelTests
         viewModel.HiringPaymentStatusDescription.Should().Be(expectedDescription);
     }
 
-    [TestCase(8, true, "Could not complete pre-employment checks: ")]
-    [TestCase(9, true, "Could not complete employment checks: ")]
-    [TestCase(10, true, "Could not complete employment checks: ")]
+    [TestCase(8, true, "Could not complete pre-employment checks:")]
+    [TestCase(9, true, "Could not complete employment checks:")]
+    [TestCase(10, true, "Could not complete employment checks:")]
     [TestCase(1, false, "Checking apprentice is a new employee")]
     [TestCase(2, false, "Checking apprentice is a new employee")]
     [TestCase(3, false, "Not eligible: not a new employee")]
@@ -69,8 +69,8 @@ public class ApprenticeshipDetailsRequestViewModelTests
     {
         var viewModel = new ApprenticeshipDetailsRequestViewModel { HiringPaymentStatus = status };
 
-        viewModel.HiringPaymentStatusHasLink.Should().Be(expectedLink);
-        viewModel.HiringPaymentStatusDescriptionBeforeLink.Should().Be(expectedText);
+        viewModel.ShowHiringPaymentContactUsLink.Should().Be(expectedLink);
+        viewModel.HiringPaymentStatusDescription.Should().Be(expectedText);
     }
 
     [Test]
@@ -80,8 +80,7 @@ public class ApprenticeshipDetailsRequestViewModelTests
 
         viewModel.HiringPaymentStatus.Should().BeNull();
         viewModel.HiringPaymentStatusDescription.Should().BeEmpty();
-        viewModel.HiringPaymentStatusDescriptionBeforeLink.Should().BeEmpty();
-        viewModel.HiringPaymentStatusHasLink.Should().BeFalse();
+        viewModel.ShowHiringPaymentContactUsLink.Should().BeFalse();
     }
 
     private static object[] ActionRequiredBannerCases =

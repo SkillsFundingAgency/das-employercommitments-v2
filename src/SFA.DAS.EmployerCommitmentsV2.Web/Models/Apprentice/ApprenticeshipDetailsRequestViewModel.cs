@@ -47,17 +47,14 @@ public class ApprenticeshipDetailsRequestViewModel : IAuthorizationContextModel
     public string CohortReference { get; set; }
     public string EmploymentStatus { get; set; }
     public int? HiringPaymentStatus { get; set; }
-    public string HiringPaymentStatusDescription => 
-        HiringPaymentStatus.HasValue && Enum.IsDefined(typeof(HiringPaymentStatusCode), (HiringPaymentStatusCode)HiringPaymentStatus.Value)
-        ? ((HiringPaymentStatusCode)HiringPaymentStatus.Value).GetEnumDescription()
-        : string.Empty;
-    public bool HiringPaymentStatusHasLink => 
-        HiringPaymentStatus == (int)HiringPaymentStatusCode.PreEmploymentVerificationFailed
-        || HiringPaymentStatus == (int)HiringPaymentStatusCode.FirstInstalmentEmploymentVerificationFailed
-        || HiringPaymentStatus == (int)HiringPaymentStatusCode.SecondInstalmentEmploymentVerificationFailed;
-    public string HiringPaymentStatusDescriptionBeforeLink => HiringPaymentStatusHasLink
-            ? HiringPaymentStatusDescription.Split("contact us")[0]
-            : HiringPaymentStatusDescription;
+    public string HiringPaymentStatusDescription =>
+        HiringPaymentStatus is int status && Enum.IsDefined(typeof(HiringPaymentStatusCode), (HiringPaymentStatusCode)status)
+            ? ((HiringPaymentStatusCode)status).GetEnumDescription()
+            : string.Empty;
+    public bool ShowHiringPaymentContactUsLink =>
+        (HiringPaymentStatusCode?)HiringPaymentStatus is HiringPaymentStatusCode.PreEmploymentVerificationFailed
+            or HiringPaymentStatusCode.FirstInstalmentEmploymentVerificationFailed
+            or HiringPaymentStatusCode.SecondInstalmentEmploymentVerificationFailed;
     public bool EnableEdit { get; set; }
     public bool PendingDataLockRestart { get; set; }
     public bool PendingDataLockChange { get; set; }

@@ -25,12 +25,12 @@ public enum HiringPaymentStatus : short
     [Description("Not eligible for second payment")]
     IneligibleForSecondPayment = 7,
 
-    [Description("Could not complete pre-employment checks: contact us")]
+    [Description("Could not complete pre-employment checks:")]
     PreEmploymentVerificationFailed = 8,
 
-    [Description("Could not complete employment checks: contact us")]
+    [Description("Could not complete employment checks:")]
     FirstInstalmentEmploymentVerificationFailed = 9,
 
-    [Description("Could not complete employment checks: contact us")]
+    [Description("Could not complete employment checks:")]
     SecondInstalmentEmploymentVerificationFailed = 10
 }
