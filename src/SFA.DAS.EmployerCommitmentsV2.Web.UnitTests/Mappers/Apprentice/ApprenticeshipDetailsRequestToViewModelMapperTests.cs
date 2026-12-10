@@ -736,6 +736,20 @@ namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Mappers.Apprentice
             Assert.That(GetManageApprenticeshipDetailsResponse.Apprenticeship.EndpointAssessorName, Is.EqualTo(result.EndpointAssessorName));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task WithdrawnalFeatureIsLocked_IsMapped(bool withdrawnalFeatureIsLocked)
+        {
+            //Arrange
+            GetManageApprenticeshipDetailsResponse.WithdrawnalFeatureIsLocked = withdrawnalFeatureIsLocked;
+
+            //Act
+            var result = await _mapper.Map(_request);
+
+            //Assert
+            Assert.That(result.WithdrawnalFeatureIsLocked, Is.EqualTo(withdrawnalFeatureIsLocked));
+        }
+
         [Test]
         public async Task TrainingType_IsMapped()
         {

@@ -14,7 +14,7 @@
     </td>
 
     <td id="editStatusLink" class="govuk-table__cell das-table-cell-width-15 govuk-table__cell--numeric">
-        @if (Model.CanEditStatus)
+        @if (Model.CanEditStatus && !Model.WithdrawnalFeatureIsLocked)
         {
             <a id="edit-status-link" href="@Url.Action("ChangeStatus", new ChangeStatusRequest { AccountHashedId = Model.AccountHashedId, ApprenticeshipHashedId = Model.HashedApprenticeshipId })" class="govuk-link">Edit status</a>
         }
