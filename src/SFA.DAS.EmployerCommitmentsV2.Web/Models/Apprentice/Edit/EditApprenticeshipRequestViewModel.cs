@@ -4,6 +4,8 @@ using System.ComponentModel.DataAnnotations;
 using SFA.DAS.EmployerCommitmentsV2.Attributes;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using LearningType = SFA.DAS.Common.Domain.Types.LearningType;
+using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
+using Newtonsoft.Json;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
@@ -103,4 +105,17 @@ public class EditApprenticeshipRequestViewModel : IAuthorizationContextModel
     public bool HasMultipleDeliveryModelOptions { get; set; }
     public Guid? CacheKey { get; set; }
     public LearningType LearningType   { get; set; }
+    public List<ManualFieldOrFeature> LockedManualFieldsAndFeatures { get; set; }
+
+    [JsonIgnore]
+    public bool IsStartDateManualEditLockedForUpdate => IsLockedForUpdate || IsUpdateLockedForStartDateAndCourse || IsManualFieldLocked(ManualFieldOrFeature.StartDate);
+    [JsonIgnore]
+    public bool IsEndDateManualEditLockedForUpdate => IsEndDateLockedForUpdate || IsManualFieldLocked(ManualFieldOrFeature.EndDate);
+    [JsonIgnore]
+    public bool IsCostManualEditLockedForUpdate => IsLockedForUpdate || IsManualFieldLocked(ManualFieldOrFeature.Cost);
+
+    private bool IsManualFieldLocked(ManualFieldOrFeature fieldOrFeature)
+    {
+        return LockedManualFieldsAndFeatures?.Contains(fieldOrFeature) ?? false;
+    }
 }

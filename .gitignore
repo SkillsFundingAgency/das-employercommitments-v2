@@ -119,6 +119,7 @@ _TeamCity*
 _NCrunch_*
 .*crunch*.local.xml
 nCrunchTemp_*
+*.ncrunchsolution
 
 # MightyMoose
 *.mm.*
@@ -284,3 +285,4 @@ src/SFA.DAS.EmployerFinance.Web/wwwroot/js/*.min.js
 src/SFA.DAS.EmployerFinance.Web/wwwroot/js/*.min.js.map
 src/SFA.DAS.EmployerFinance.Web/wwwroot/js/site.js
 src/SFA.DAS.EmployerCommitmentsV2.Web/internal-nlog.txt
+/src/SFA.DAS.EmployerCommitmentsV2.v3.ncrunchsolution
