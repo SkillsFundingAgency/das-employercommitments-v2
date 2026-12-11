@@ -1,6 +1,6 @@
-﻿using SFA.DAS.CommitmentsV2.Types;
+﻿using FluentAssertions;
+using SFA.DAS.CommitmentsV2.Types;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
-using SFA.DAS.Testing.AutoFixture;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Models;
 
@@ -32,6 +32,55 @@ public class ApprenticeshipDetailsRequestViewModelTests
 
         //Assert
         Assert.That(actionBanners.HasFlag(expected), Is.True);
+    }
+
+    [TestCase(0, "")]
+    [TestCase(1, "Checking apprentice is a new employee")]
+    [TestCase(2, "Checking apprentice is a new employee")]
+    [TestCase(3, "Not eligible: not a new employee")]
+    [TestCase(4, "Eligible for first payment")]
+    [TestCase(5, "Not eligible: not employed")]
+    [TestCase(6, "Eligible for second payment")]
+    [TestCase(7, "Not eligible for second payment")]
+    [TestCase(8, "Could not complete pre-employment checks:")]
+    [TestCase(9, "Could not complete employment checks:")]
+    [TestCase(10, "Could not complete employment checks:")]
+    [TestCase(99, "")]
+    public void HiringPaymentStatusDescription_IsMappedFromStatus(int status, string expectedDescription)
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel { HiringPaymentStatus = status };
+
+        viewModel.HiringPaymentStatusDescription.Should().Be(expectedDescription);
+    }
+
+    [TestCase(8, true, "Could not complete pre-employment checks:")]
+    [TestCase(9, true, "Could not complete employment checks:")]
+    [TestCase(10, true, "Could not complete employment checks:")]
+    [TestCase(1, false, "Checking apprentice is a new employee")]
+    [TestCase(2, false, "Checking apprentice is a new employee")]
+    [TestCase(3, false, "Not eligible: not a new employee")]
+    [TestCase(4, false, "Eligible for first payment")]
+    [TestCase(5, false, "Not eligible: not employed")]
+    [TestCase(6, false, "Eligible for second payment")]
+    [TestCase(7, false, "Not eligible for second payment")]
+    [TestCase(0, false, "")]
+    [TestCase(99, false, "")]
+    public void HiringPaymentStatusDisplayText_IsMappedFromStatus(int status, bool expectedLink, string expectedText)
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel { HiringPaymentStatus = status };
+
+        viewModel.ShowHiringPaymentContactUsLink.Should().Be(expectedLink);
+        viewModel.HiringPaymentStatusDescription.Should().Be(expectedText);
+    }
+
+    [Test]
+    public void NullHiringPaymentStatus_HasNoDescriptionOrLink()
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel();
+
+        viewModel.HiringPaymentStatus.Should().BeNull();
+        viewModel.HiringPaymentStatusDescription.Should().BeEmpty();
+        viewModel.ShowHiringPaymentContactUsLink.Should().BeFalse();
     }
 
     private static object[] ActionRequiredBannerCases =

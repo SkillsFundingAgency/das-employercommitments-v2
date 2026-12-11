@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using FluentAssertions;
-using SFA.DAS.Apprenticeships.Types;
 using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Api.Types.Responses;
 using SFA.DAS.CommitmentsV2.Shared.Extensions;
@@ -8,7 +7,6 @@ using SFA.DAS.CommitmentsV2.Types;
 using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
-using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 using SFA.DAS.EmployerCommitmentsV2.Web.Mappers.Apprentice;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 using SFA.DAS.Encoding;
@@ -56,6 +54,26 @@ namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Mappers.Apprentice
             result.Version.Should().Be("1.0");
             result.HasNewerVersions.Should().BeFalse();
             _mockCommitmentsApiClient.Verify(x => x.GetTrainingProgrammeVersionByStandardUId("AU0001_1.0", It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Test]
+        public async Task HiringPaymentStatus_IsMapped()
+        {
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.HiringPaymentStatus = 4;
+
+            var result = await _mapper.Map(_request);
+
+            result.HiringPaymentStatus.Should().Be(4);
+        }
+
+        [Test]
+        public async Task NullHiringPaymentStatus_IsMapped()
+        {
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.HiringPaymentStatus = null;
+
+            var result = await _mapper.Map(_request);
+
+            result.HiringPaymentStatus.Should().BeNull();
         }
 
         [SetUp]
