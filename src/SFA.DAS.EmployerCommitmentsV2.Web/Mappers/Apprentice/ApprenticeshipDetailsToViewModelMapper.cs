@@ -11,6 +11,12 @@ public class ApprenticeshipDetailsToViewModelMapper(IEncodingService encodingSer
 {
     public Task<ApprenticeshipDetailsViewModel> Map(GetApprenticeshipsResponse.ApprenticeshipDetailsResponse source)
     {
+        var alerts = source.Alerts.Select(alert => alert.GetDescription());
+        if (source.IlrWithdrawalReverted)
+        {
+            alerts = alerts.Append("Withdrawal reversed");
+        }
+
         var result = new ApprenticeshipDetailsViewModel
         {
             EncodedApprenticeshipId = encodingService.Encode(source.Id, EncodingType.ApprenticeshipId),
@@ -22,7 +28,7 @@ public class ApprenticeshipDetailsToViewModelMapper(IEncodingService encodingSer
             Status = source.ApprenticeshipStatus,
             ConfirmationStatus = source.ConfirmationStatus,
             EmploymentStatus = MapEmploymentStatus(source.EmployerVerificationStatus, source.EmployerVerificationNotes),
-            Alerts = source.Alerts.Select(x => x.GetDescription()) ,
+            Alerts = alerts,
             ActualStartDate = source.ActualStartDate,
             PendingApprovalRequestId = source.PendingApprovalRequestId
         };
