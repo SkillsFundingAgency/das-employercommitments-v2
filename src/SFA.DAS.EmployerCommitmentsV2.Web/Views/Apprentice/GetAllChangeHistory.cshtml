@@ -1,4 +1,5 @@
 ﻿@using SFA.DAS.CommitmentsV2.Shared.Extensions
+@using SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice
 @using SFA.DAS.EmployerCommitmentsV2.Web.RouteValues
 @model SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice.GetAllChangeHistoryListViewModel
 @{
@@ -7,64 +8,196 @@
 
 <h1 class="govuk-heading-xl">Learner change history</h1>
 
-<p>Change history is available from @Model.AvailableFrom.ToGdsFormat()</p>
+@if (Model.ShowAvailableFrom)
+{
+    <p>Change history is available from @Model.AvailableFrom.Value.ToGdsFormat()</p>
+}
 
-<table class="govuk-table das-table--condensed das-table--responsive das-table--double-arrows">
-    <thead class="govuk-table__head">
-        <tr class="govuk-table__row">
-            <th scope="col" class="govuk-table__header">
-                Date of change
-            </th>
-            <th scope="col" class="govuk-table__header">
-                Name
-            </th>
-            <th scope="col" class="govuk-table__header">
-                Provider
-            </th>
-            <th scope="col" class="govuk-table__header">
-                Change made
-            </th>
-            <th scope="col" class="govuk-table__header">
-                Decision
-            </th>
-        </tr>
-    </thead>
-    <tbody class="govuk-table__body">
-        @foreach (var changeHistory in Model.ChangeHistory)
-        {
+<form method="get" asp-route="@RouteNames.ApprenticesChangeHistory" asp-route-accountHashedId="@Model.AccountHashedId">
+    <input type="hidden" name="pageSize" value="@Model.FilterModel.PageSize" />
+    @if (!string.IsNullOrEmpty(Model.FilterModel.SortField))
+    {
+        <input type="hidden" name="sortField" value="@Model.FilterModel.SortField" />
+        <input type="hidden" name="reverseSort" value="@Model.FilterModel.ReverseSort.ToString()" />
+    }
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <div class="govuk-form-group">
+                <label for="searchTerm" class="govuk-label">Search by learner name or unique learner number (ULN)</label>
+                <div class="das-search-form__group">
+                    <input class="govuk-input das-search-form__input" id="searchTerm" name="searchTerm" type="text" value="@Model.FilterModel.SearchTerm">
+                    <div class="das-search-form__button-wrap">
+                        <button class="govuk-button das-search-form__button" type="submit">Search</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+            <div class="das-pane govuk-!-margin-bottom-3">
+                <div class="govuk-grid-row">
+                    <div class="govuk-grid-column-one-third">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label" for="selectedProviderUkprn">Training provider</label>
+                            <select class="govuk-select govuk-!-width-full" id="selectedProviderUkprn" name="selectedProviderUkprn">
+                                <option label="All" aria-label="All training providers" value="">All</option>
+                                @foreach (var provider in Model.FilterModel.ProviderFilters)
+                                {
+                                    if (provider.Ukprn == Model.FilterModel.SelectedProviderUkprn)
+                                    {
+                                        <option label="@provider.Name" value="@provider.Ukprn" selected="selected">@provider.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option label="@provider.Name" value="@provider.Ukprn">@provider.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="govuk-grid-column-one-third">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label" for="selectedDecision">Decision</label>
+                            <select class="govuk-select govuk-!-width-full" id="selectedDecision" name="selectedDecision">
+                                <option label="All" aria-label="All statuses" value="">All</option>
+                                @foreach (var status in Model.FilterModel.DecisionFilters)
+                                {
+                                    if (status == Model.FilterModel.SelectedDecision)
+                                    {
+                                        <option label="@status.GetFilterLabel()" value="@status" selected="selected">@status.GetFilterLabel()</option>
+                                    }
+                                    else
+                                    {
+                                        <option label="@status.GetFilterLabel()" value="@status">@status.GetFilterLabel()</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button class="govuk-button govuk-!-margin-0" type="submit">Apply filters</button>
+            </div>
+        </div>
+    </div>
+</form>
+@if (Model.FilterModel.SearchOrFiltersApplied)
+{
+    <div class="govuk-grid-row govuk-!-margin-bottom-2">
+        <div class="govuk-grid-column-two-thirds">
+            <a class="govuk-link" asp-route="@RouteNames.ApprenticesChangeHistory" asp-route-accountHashedId="@Model.AccountHashedId">Clear search and filters</a>
+        </div>
+    </div>
+    <div class="govuk-grid-row govuk-!-margin-bottom-2">
+        <div class="govuk-grid-column-two-thirds">
+            <p class="govuk-body">@Model.FilterModel.TotalCount change@(Model.FilterModel.TotalCount != 1 ? "s" : null) @Model.FilterModel.FiltersUsedMessage</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="govuk-grid-row govuk-!-margin-bottom-2">
+        <div class="govuk-grid-column-two-thirds">
+            <p class="govuk-body">@Model.FilterModel.TotalCount change@(Model.FilterModel.TotalCount != 1 ? "s" : null)</p>
+        </div>
+    </div>
+}
+
+@if (Model.FilterModel.HasNoChangeHistory)
+{
+    <p class="govuk-body" id="no-change-history">There is no change history for this account.</p>
+}
+
+@if (Model.ChangeHistory.Any())
+{
+
+    <table class="govuk-table das-table--condensed das-table--responsive das-table--double-arrows">
+        <thead class="govuk-table__head">
             <tr class="govuk-table__row">
-            
-                <td class="govuk-table__cell" data-label="Date of changes">
-                    @changeHistory.AppliedDate.ToGdsFormat()
-
-                </td>
-                <td class="govuk-table__cell" data-label="Learner Name ">
-                    @changeHistory.LearnerName
-                </td>
-                <td class="govuk-table__cell" data-label="Provider Name ">
-                    @changeHistory.ProviderName
-                </td>
-                <td class="govuk-table__cell" data-label="Change made">
-                    @changeHistory.Description
-                </td>
-                <td class="govuk-table__cell " data-label="Decision">
-                   
-                    <strong class="govuk-tag @changeHistory.ChangeType.GetDisplayClass()">@changeHistory.ChangeType.GetEnumDescription()</strong>
-                    
-                </td>
+                <th scope="col" class="govuk-table__header" aria-sort="@Model.GetAriaSort("AppliedDate")">
+                    <a data-sort-field="AppliedDate"
+                       class="@Model.GetSortHeaderClass("AppliedDate")"
+                       asp-route="@RouteNames.ApprenticesChangeHistory"
+                       asp-all-route-data="@Model.FilterModel.BuildSortRouteData("AppliedDate")"
+                       title="Sort the table by date of change">
+                        Date of change
+                        @if (Model.IsSortedBy("AppliedDate"))
+                        {
+                            <span class="govuk-visually-hidden">, sorted @Model.AriaSortHelp</span>
+                        }
+                    </a>
+                </th>
+                <th scope="col" class="govuk-table__header" aria-sort="@Model.GetAriaSort("LearnerName")">
+                    <a data-sort-field="LearnerName"
+                       class="@Model.GetSortHeaderClass("LearnerName")"
+                       asp-route="@RouteNames.ApprenticesChangeHistory"
+                       asp-all-route-data="@Model.FilterModel.BuildSortRouteData("LearnerName")"
+                       title="Sort the table by name">
+                        Name
+                        @if (Model.IsSortedBy("LearnerName"))
+                        {
+                            <span class="govuk-visually-hidden">, sorted @Model.AriaSortHelp</span>
+                        }
+                    </a>
+                </th>
+                <th scope="col" class="govuk-table__header" aria-sort="@Model.GetAriaSort("ProviderName")">
+                    <a data-sort-field="ProviderName"
+                       class="@Model.GetSortHeaderClass("ProviderName")"
+                       asp-route="@RouteNames.ApprenticesChangeHistory"
+                       asp-all-route-data="@Model.FilterModel.BuildSortRouteData("ProviderName")"
+                       title="Sort the table by provider">
+                        Provider
+                        @if (Model.IsSortedBy("ProviderName"))
+                        {
+                            <span class="govuk-visually-hidden">, sorted @Model.AriaSortHelp</span>
+                        }
+                    </a>
+                </th>
+                <th scope="col" class="govuk-table__header">
+                    Change made
+                </th>
+                <th scope="col" class="govuk-table__header">
+                        Decision
+                </th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody class="govuk-table__body">
+            @foreach (var changeHistory in Model.ChangeHistory)
+            {
+                <tr class="govuk-table__row">
+
+                    <td class="govuk-table__cell" data-label="Date of changes">
+                        @changeHistory.AppliedDate.ToGdsFormat()
+
+                    </td>
+                    <td class="govuk-table__cell" data-label="Learner Name ">
+                        @changeHistory.LearnerName
+                    </td>
+                    <td class="govuk-table__cell" data-label="Provider Name ">
+                        @changeHistory.ProviderName
+                    </td>
+                    <td class="govuk-table__cell" data-label="Change made">
+                        @changeHistory.Description
+                    </td>
+                    <td class="govuk-table__cell " data-label="Decision">
+
+                        <strong class="govuk-tag @changeHistory.ChangeType.GetDisplayClass()">@changeHistory.ChangeType.GetEnumDescription()</strong>
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
 @await Html.PartialAsync("_PaginationNav", new PaginationNavViewModel
 {
     RouteName = RouteNames.ApprenticesChangeHistory,
-    ShowPageLinks = Model.ShowPageLinks,
-    PageLinks = Model.PageLinks,
-    PagedRecordsFrom = Model.PagedRecordsFrom,
-    PagedRecordsTo = Model.PagedRecordsTo,
-    TotalCount = Model.TotalCount,
+    ShowPageLinks = Model.FilterModel.ShowPageLinks,
+    PageLinks = Model.FilterModel.PageLinks,
+    PagedRecordsFrom = Model.FilterModel.PagedRecordsFrom,
+    PagedRecordsTo = Model.FilterModel.PagedRecordsTo,
+    TotalCount = Model.FilterModel.TotalCount,
     SummaryLabel = " changes"
 })
 
@@ -73,4 +206,27 @@
     <a class="govuk-back-link" asp-route="@RouteNames.ApprenticesIndex" asp-route-accountHashedId="@Model.AccountHashedId">
         Back
     </a>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var params = new URLSearchParams(window.location.search);
+            var sortField = null;
+            params.forEach(function (value, key) {
+                if (key.toLowerCase() === 'sortfield') { sortField = value; }
+            });
+            if (!sortField) {
+                return;
+            }
+
+            var links = document.querySelectorAll('[data-sort-field]');
+            for (var i = 0; i < links.length; i++) {
+                if (links[i].getAttribute('data-sort-field').toLowerCase() === sortField.toLowerCase()) {
+                    links[i].focus({ focusVisible: true });
+                    return;
+                }
+            }
+        });
+    </script>
 }

@@ -1,28 +1,52 @@
-﻿using SFA.DAS.EmployerCommitmentsV2.Web.Models.Shared;
+﻿using SFA.DAS.EmployerCommitmentsV2.Enums;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
 public class GetAllChangeHistoryListViewModel
 {
+    public const string HeaderClassName = "das-table__sort";
+
     public List<GetAllChangeHistoryViewModel> ChangeHistory { get; set; } = [];
     public string AccountHashedId { get; set; }
-    public DateTime AvailableFrom { get; set; }
-    public int PageNumber { get; set; } = 1;
-    public int PageSize { get; set; }
-    public int TotalCount { get; set; }
+    public DateTime? AvailableFrom { get; set; }
+    public bool ShowAvailableFrom => AvailableFrom.HasValue;
+    public GetAllChangeHistoryFilterModel FilterModel { get; set; }
 
-    public int TotalPages => PaginationHelper.GetTotalPages(TotalCount, PageSize);
-    public bool ShowPageLinks => TotalPages > 1;
-    public int PagedRecordsFrom => TotalCount == 0 ? 0 : (PageNumber - 1) * PageSize + 1;
-    public int PagedRecordsTo => Math.Min(PageNumber * PageSize, TotalCount);
-
-    public IEnumerable<PageLink> PageLinks => PaginationHelper.BuildPageLinks(PageNumber, TotalPages, BuildPagedRouteData);
-
-    private Dictionary<string, string> BuildPagedRouteData(int pageNumber) => new()
+    public string SortedByHeaderClassName
     {
-        { nameof(AccountHashedId), AccountHashedId },
-        { nameof(PageNumber), pageNumber.ToString() }
-    };
+        get
+        {
+            var sortedByHeaderClassName = HeaderClassName;
+
+            if (FilterModel?.ReverseSort == true)
+            {
+                sortedByHeaderClassName += " das-table__sort--desc";
+            }
+            else
+            {
+                sortedByHeaderClassName += " das-table__sort--asc";
+            }
+
+            return sortedByHeaderClassName;
+        }
+    }
+
+    public bool IsSortedBy(string sortField) =>
+        !string.IsNullOrEmpty(FilterModel?.SortField)
+        && string.Equals(FilterModel.SortField, sortField, StringComparison.OrdinalIgnoreCase);
+
+    public string GetSortHeaderClass(string sortField) =>
+        IsSortedBy(sortField) ? SortedByHeaderClassName : HeaderClassName;
+
+    public string AriaSortValue => FilterModel?.ReverseSort == true ? "descending" : "ascending";
+
+    private const string AppliedDateSortField = "AppliedDate";
+
+    public string AriaSortHelp => IsSortedBy(AppliedDateSortField)
+        ? (FilterModel.ReverseSort ? "newest first" : "oldest first")
+        : (FilterModel?.ReverseSort == true ? "Z to A" : "A to Z");
+
+    public string GetAriaSort(string sortField) => IsSortedBy(sortField) ? AriaSortValue : null;
 }
 
 public class GetAllChangeHistoryViewModel

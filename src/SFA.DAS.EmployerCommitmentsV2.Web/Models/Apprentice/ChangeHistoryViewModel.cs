@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+﻿using SFA.DAS.EmployerCommitmentsV2.Enums;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice;
 
@@ -24,25 +24,4 @@ public class ChangeHistoryViewModel
     public LearningChangeType ChangeType { get; set; }
 
     public Guid Id { get; set; }
-}
-
-public enum LearningChangeType : byte
-{
-    [Description("Auto approved")]
-    AutoApproved = 0,
-
-    [Description("Declined")]
-    Rejected = 1,
-
-    [Description("Approved")]
-    EmployerApproved = 2,
-
-    [Description("Declined")]
-    EmployerRejected = 3,
-
-    [Description("Manual update")]
-    ManualUpdate = 4,
-
-    [Description("Auto-rejected")]
-    AutoRejected = 5
 }
