@@ -17,6 +17,7 @@ public class GetManageApprenticeshipDetailsResponse
     public IReadOnlyCollection<GetApprenticeshipOverlappingTrainingDateResponse.ApprenticeshipOverlappingTrainingDate> OverlappingTrainingDateRequest { get; set; }
     public bool HasMultipleDeliveryModelOptions { get; set; }
     public PaymentsStatusResponse PaymentsStatus { get; set; }
+    public bool WithdrawnalFeatureIsLocked { get; set; }
 
     public class PaymentsStatusResponse
     {

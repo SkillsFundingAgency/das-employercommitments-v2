@@ -396,6 +396,30 @@ public class EditApprenticeshipRequestToViewModelMapperTests
         viewModel.IsEndDateLockedForUpdate.Should().Be(expectedIsEndDateLockedForUpdate);
     }
 
+    [Test]
+    public async Task LockedManualFieldsAndFeatures_IsMapped()
+    {
+        var lockedFields = new List<ManualFieldOrFeature> { ManualFieldOrFeature.StartDate, ManualFieldOrFeature.Cost };
+        _fixture.SetLockedManualFieldsAndFeatures(lockedFields);
+
+        //Act
+        var viewModel = await _fixture.Map();
+
+        //Assert
+        viewModel.LockedManualFieldsAndFeatures.Should().BeEquivalentTo(lockedFields);
+    }
+
+    [Test]
+    public async Task LockedManualFieldsAndFeatures_WhenNull_IsMappedToEmptyList()
+    {
+        _fixture.SetLockedManualFieldsAndFeatures(null);
+
+        //Act
+        var viewModel = await _fixture.Map();
+
+        //Assert
+        viewModel.LockedManualFieldsAndFeatures.Should().NotBeNull().And.BeEmpty();
+    }
 }
 
 public class EditApprenticeshipRequestToViewModelMapperTestsFixture
@@ -672,6 +696,12 @@ public class EditApprenticeshipRequestToViewModelMapperTestsFixture
     internal EditApprenticeshipRequestToViewModelMapperTestsFixture SetLearningType(LearningType learningType)
     {
         _getEditApprenticeshipResponse.LearningType = learningType;
+        return this;
+    }
+
+    internal EditApprenticeshipRequestToViewModelMapperTestsFixture SetLockedManualFieldsAndFeatures(List<ManualFieldOrFeature> lockedManualFieldsAndFeatures)
+    {
+        _getEditApprenticeshipResponse.LockedManualFieldsAndFeatures = lockedManualFieldsAndFeatures;
         return this;
     }
 }

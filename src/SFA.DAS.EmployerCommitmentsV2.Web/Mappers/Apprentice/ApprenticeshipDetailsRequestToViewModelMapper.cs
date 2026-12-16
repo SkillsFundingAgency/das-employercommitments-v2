@@ -132,7 +132,8 @@ public class ApprenticeshipDetailsRequestToViewModelMapper : IMapper<Apprentices
                 FreezeStatus = response.PaymentsStatus?.FreezeStatus ?? false,
                 HasChangeHistory = response.Apprenticeship.HasChangeHistory,
                 PendingApprovalRequestId = response.Apprenticeship.PendingApprovalRequestId,
-                HasAutoApprovedRequests = response.Apprenticeship.HasAutoApprovedRequests
+                HasAutoApprovedRequests = response.Apprenticeship.HasAutoApprovedRequests,
+                WithdrawnalFeatureIsLocked = response.WithdrawnalFeatureIsLocked 
             };
 
             return result;

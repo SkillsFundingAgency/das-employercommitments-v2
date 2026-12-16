@@ -9,4 +9,13 @@ public class GetEditApprenticeshipResponse
     public string CourseName { get; set; }
     public ApprenticeshipStatus Status { get; set; }
     public Common.Domain.Types.LearningType LearningType { get; set; }
+    public List<ManualFieldOrFeature> LockedManualFieldsAndFeatures { get; set; }
+}
+
+public enum ManualFieldOrFeature
+{
+    StartDate,
+    EndDate,
+    Cost,
+    Withdrawal
 }

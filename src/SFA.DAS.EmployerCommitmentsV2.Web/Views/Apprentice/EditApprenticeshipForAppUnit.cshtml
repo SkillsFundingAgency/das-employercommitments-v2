@@ -38,6 +38,14 @@
             @Html.HiddenFor(x => x.TrainingName)
             @Html.HiddenFor(x => x.CacheKey)
 
+            @if (Model.LockedManualFieldsAndFeatures != null)
+            {
+                for (int i = 0; i < Model.LockedManualFieldsAndFeatures.Count; i++)
+                {
+                    @Html.HiddenFor(x => x.LockedManualFieldsAndFeatures[i])
+                }
+            }
+
             <button type="submit" id="defaultButton" aria-hidden="true" class="govuk-visually-hidden" tabindex="-1"></button>
 
             @if (!string.IsNullOrEmpty(Model.Email))
@@ -136,7 +144,7 @@
             @Html.HiddenFor(x => x.DeliveryModel)
 
             <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-6 govuk-!-margin-bottom-6" />
-            @if (Model.IsLockedForUpdate || Model.IsUpdateLockedForStartDateAndCourse)
+            @if (Model.IsStartDateManualEditLockedForUpdate)
             {
                 <dl class="das-definition-list">
                     <dt class="das-definition-list__title">Planned training start date</dt>
@@ -178,7 +186,7 @@
             }
 
             <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-6 govuk-!-margin-bottom-6" />
-            @if (Model.IsEndDateLockedForUpdate)
+            @if (Model.IsEndDateManualEditLockedForUpdate)
             {
                 <dl class="das-definition-list">
                     <dt class="das-definition-list__title">Planned training finish date</dt>
@@ -262,7 +270,7 @@
             }
 
             <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-6 govuk-!-margin-bottom-6" />
-            @if (Model.IsLockedForUpdate)
+            @if (Model.IsCostManualEditLockedForUpdate)
             {
                 @if (Model.DeliveryModel == DeliveryModel.PortableFlexiJob)
                 {
