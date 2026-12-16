@@ -13,7 +13,6 @@
 		<PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.9" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
 		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.19.1" />
-		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="SFA.DAS.Apprenticeships.Types" Version="6.8.7" />
 		<PackageReference Include="SFA.DAS.CommitmentsV2.Shared" Version="100.0.190-prerelease-3" />
