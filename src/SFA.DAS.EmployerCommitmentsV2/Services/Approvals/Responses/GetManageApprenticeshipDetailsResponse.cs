@@ -82,6 +82,7 @@ public class GetManageApprenticeshipDetailsResponse
         public long? TransferSenderId { get; set; }
         public int? EmployerVerificationStatus { get; set; }
         public string EmployerVerificationNotes { get; set; }
+        public int? HiringPaymentStatus { get; set; }
         [JsonConverter(typeof(StringEnumConverter))]
         public LearningType? LearningType { get; set; }
         public bool HasChangeHistory { get; set; }

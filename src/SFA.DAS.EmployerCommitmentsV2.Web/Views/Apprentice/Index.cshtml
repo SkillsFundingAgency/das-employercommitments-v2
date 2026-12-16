@@ -111,7 +111,7 @@ else
                         <div class="govuk-grid-row">
                             <div class="govuk-grid-column-one-third">
                                 <div class="govuk-form-group">
-                                    <label class="govuk-label" for="selectedStatus">Status</label>
+                                    <label class="govuk-label" for="selectedStatus">Learner status</label>
                                     <select class="govuk-select govuk-!-width-full" id="selectedStatus" name="selectedStatus">
                                         <option label="All" aria-label="All statuses" value="">All</option>
                                         @foreach (var status in Model.FilterModel.StatusFilters)
@@ -285,7 +285,7 @@ else
                         Employment status
                     </th>
                     <th scope="col" class="govuk-table__header">
-                        Status
+                        Learner status
                     </th>
                     <th scope="col" class="govuk-table__header">
                         Alerts
@@ -320,7 +320,7 @@ else
                     <td class="govuk-table__cell" data-label="Employment status">
                         @apprenticeship.EmploymentStatus
                     </td>
-                    <td class="govuk-table__cell" data-label="Status">
+                    <td class="govuk-table__cell" data-label="Learner status">
                         <strong class="govuk-tag @apprenticeship.Status.GetDisplayClass()">
                             @apprenticeship.Status.GetDescription()
                         </strong>
@@ -375,39 +375,17 @@ else
     }
 }
 
-@if (Model.ShowPageLinks)
+@await Html.PartialAsync("_PaginationNav", new PaginationNavViewModel
 {
-    <nav role="navigation" aria-label="Pagination">
-        @if (Model.FilterModel.TotalNumberOfApprenticeshipsWithAlertsFound > 0)
-        {
-            <div class="das-pagination__summary">
-                Showing @Model.FilterModel.PagedRecordsFrom to @Model.FilterModel.PagedRecordsTo of @Model.FilterModel.TotalNumberOfApprenticeshipsFound
-                apprentice records, @Model.FilterModel.TotalNumberOfApprenticeshipsWithAlertsFound with alerts
-            </div>
-        }
-        else
-        {
-            <div class="das-pagination__summary">
-                Showing @Model.FilterModel.PagedRecordsFrom to @Model.FilterModel.PagedRecordsTo of @Model.FilterModel.TotalNumberOfApprenticeshipsFound
-                apprentice records
-            </div>
-        }
-        <ul class="das-pagination">
-            @foreach (var pageLink in Model.FilterModel.PageLinks)
-            {
-                <li class="das-pagination__item">
-                    <a class="das-pagination__link @(pageLink.IsCurrent.HasValue && pageLink.IsCurrent.Value ? "current":"")"
-                       asp-route="@RouteNames.ApprenticesIndex" 
-                       asp-all-route-data="@pageLink.RouteData"
-                       aria-current="@pageLink.IsCurrent"
-                       aria-label="@pageLink.AriaLabel">
-                        @pageLink.Label
-                    </a>
-                </li>
-            }
-        </ul>
-    </nav>
-}
+    RouteName = RouteNames.ApprenticesIndex,
+    ShowPageLinks = Model.ShowPageLinks,
+    PageLinks = Model.FilterModel.PageLinks,
+    PagedRecordsFrom = Model.FilterModel.PagedRecordsFrom,
+    PagedRecordsTo = Model.FilterModel.PagedRecordsTo,
+    TotalCount = Model.FilterModel.TotalNumberOfApprenticeshipsFound,
+    SummaryLabel = " apprentice records",
+    SummarySuffix = Model.FilterModel.TotalNumberOfApprenticeshipsWithAlertsFound > 0 ? ", " + Model.FilterModel.TotalNumberOfApprenticeshipsWithAlertsFound + " with alerts" : null
+})
 
 
 @section back {
