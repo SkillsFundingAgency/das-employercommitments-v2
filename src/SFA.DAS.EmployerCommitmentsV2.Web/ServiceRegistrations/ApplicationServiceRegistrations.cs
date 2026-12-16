@@ -1,5 +1,4 @@
-﻿using SFA.DAS.AutoConfiguration;
-using SFA.DAS.CommitmentsV2.Shared.Interfaces;
+﻿using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.CommitmentsV2.Shared.Services;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Infrastructure;
@@ -7,7 +6,6 @@ using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Services;
 using SFA.DAS.EmployerCommitmentsV2.Web.Authentication;
 using SFA.DAS.EmployerCommitmentsV2.Web.Services;
-using SFA.DAS.EmployerUrlHelper;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.ServiceRegistrations;
 
@@ -17,12 +15,7 @@ public static class ApplicationServiceRegistrations
     {
         services.AddTransient<IModelMapper, ModelMapper>();
         
-        services.AddTransient<IAzureTableStorageConnectionAdapter, AzureTableStorageConnectionAdapter>();
-        services.AddTransient<IEnvironmentService, EnvironmentService>();
-        services.AddTransient<IAutoConfigurationService, TableStorageConfigurationService>();
         services.AddTransient<IDeliveryModelService, DeliveryModelService>();
-
-        services.AddSingleton<ILinkGenerator, LinkGenerator>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         
         services.AddSingleton(typeof(Interfaces.ICookieStorageService<>), typeof(Infrastructure.CookieService.CookieStorageService<>));

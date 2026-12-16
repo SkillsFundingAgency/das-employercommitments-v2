@@ -1,7 +1,7 @@
-﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
-@using SFA.DAS.CommitmentsV2.Shared.Extensions
+﻿@using SFA.DAS.CommitmentsV2.Shared.Extensions
+@using SFA.DAS.Employer.Shared.UI
 @using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort
-@using SFA.DAS.EmployerUrlHelper.Mvc
+@inject UrlBuilder UrlBuilder
 
 @{
     ViewBag.Title = "Choose transfer funds";
@@ -25,9 +25,9 @@
             funding amount allows.
         </p>
         <p class="govuk-body">
-            If you cannot find the transfer you need, you can <a
-                href="@Url.LevyTransferMatchingLink($"accounts/{Model.AccountHashedId}/applications")" id="info-link"
-                target="_blank" class="govuk-link">manage your transfers (opens in new tab)</a>
+            If you cannot find the transfer you need, you can <a 
+                href="@UrlBuilder.TransfersLink("Applications", Model.AccountHashedId)" id="info-link" target="_blank"
+                class="govuk-link">manage your transfers (opens in new tab)</a>
         </p>
 
         <form method="post">

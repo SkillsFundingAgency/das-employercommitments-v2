@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Routing;
 using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Api.Types.Requests;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Testing.AutoFixture;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -139,7 +139,7 @@ public class WhenCallingPostAssign
 
     [Test, MoqAutoData]
     public async Task And_Employer_Adding_Apprentices_And_No_Reservation_Then_Redirect_To_Reservation_Selection(
-        [Frozen] Mock<ILinkGenerator> linkGenerator,
+        [Frozen] UrlBuilder urlBuilder,
         AssignViewModel viewModel,
         AddApprenticeshipCacheModel cacheModel,
         [Frozen] Mock<ICacheStorageService> cacheStorageService,
@@ -151,8 +151,15 @@ public class WhenCallingPostAssign
            .Setup(x => x.RetrieveFromCache<AddApprenticeshipCacheModel>(cacheModel.ApprenticeshipSessionKey))
            .ReturnsAsync(cacheModel);
 
-        const string reservationsUrl = "RESERVATIONS-URL";
-        linkGenerator.Setup(x => x.ReservationsLink(It.IsAny<string>())).Returns(reservationsUrl);
+        viewModel.ApprenticeshipSessionKey = cacheModel.ApprenticeshipSessionKey;
+        var reservationsUrl = urlBuilder.ReservationsLink(
+            "SelectForAssign",
+            cacheModel.AccountHashedId,
+            cacheModel.AccountLegalEntityHashedId,
+            cacheModel.ProviderId.ToString(),
+            cacheModel.TransferSenderId,
+            cacheModel.EncodedPledgeApplicationId,
+            cacheModel.ApprenticeshipSessionKey.ToString());
         viewModel.ReservationId = null;
         viewModel.FundingType = null;
         viewModel.WhoIsAddingApprentices = WhoIsAddingApprentices.Employer;

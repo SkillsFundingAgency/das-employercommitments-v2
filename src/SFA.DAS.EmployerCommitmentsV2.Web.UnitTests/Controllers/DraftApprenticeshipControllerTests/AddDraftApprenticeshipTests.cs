@@ -10,7 +10,6 @@ using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Exceptions;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.DraftApprenticeship;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Encoding;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Requests;
@@ -78,7 +77,6 @@ public class AddDraftApprenticeshipTestsFixture
     public Mock<IModelMapper> ModelMapper { get; set; }
     public Mock<IEncodingService> EncodingService { get; set; }
     public DraftApprenticeshipController Controller { get; set; }
-    public Mock<ILinkGenerator> LinkGenerator { get; set; }
     public Mock<ITempDataDictionary> TempData;
 
     public AddDraftApprenticeshipTestsFixture()
@@ -124,7 +122,6 @@ public class AddDraftApprenticeshipTestsFixture
         CommitmentsApiClient = new Mock<ICommitmentsApiClient>();
         OuterApiClient = new Mock<IApprovalsApiClient>();
         ModelMapper = new Mock<IModelMapper>();
-        LinkGenerator = new Mock<ILinkGenerator>();
         EncodingService = new Mock<IEncodingService>();
         TempData = new Mock<ITempDataDictionary>();
 

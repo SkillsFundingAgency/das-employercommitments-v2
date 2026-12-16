@@ -3,12 +3,12 @@ using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Api.Types.Responses;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.CommitmentsV2.Types.Dtos;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Requests;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Encoding;
 using CreateCohortResponse = SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses.CreateCohortResponse;
 
@@ -76,7 +76,7 @@ public class CreateCohortWithDraftApprenticeshipControllerTestFixtures
 {
     public CreateCohortWithDraftApprenticeshipControllerTestFixtures()
     {
-        LinkGeneratorMock = new Mock<ILinkGenerator>();
+        UrlBuilder = new UrlBuilder("test");
         CommitmentsApiClientMock = new Mock<ICommitmentsApiClient>();
         ModelMapperMock = new Mock<IModelMapper>();
         ModelMapperMock.Setup(x => x.Map<ApprenticeViewModel>(It.IsAny<ApprenticeRequest>()))
@@ -90,8 +90,7 @@ public class CreateCohortWithDraftApprenticeshipControllerTestFixtures
     }
     private static Guid CacheKey => Guid.NewGuid();
 
-    public Mock<ILinkGenerator> LinkGeneratorMock { get; }
-    public ILinkGenerator LinkGenerator => LinkGeneratorMock.Object;
+    public UrlBuilder UrlBuilder { get; }
 
     public Mock<IModelMapper> ModelMapperMock { get; set; }
     public IModelMapper ModelMapper => ModelMapperMock.Object;
@@ -166,7 +165,7 @@ public class CreateCohortWithDraftApprenticeshipControllerTestFixtures
         var controller = new CohortController(
             CommitmentsApiClient,
             Mock.Of<ILogger<CohortController>>(),
-            LinkGenerator,
+            new UrlBuilder("test"),
             ModelMapper,
             Mock.Of<IEncodingService>(),
             ApprovalsApiClient,

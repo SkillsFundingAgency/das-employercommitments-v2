@@ -1,5 +1,6 @@
-﻿@inject ILinkGenerator LinkGenerator
+﻿@using SFA.DAS.Employer.Shared.UI
 @using  SFA.DAS.EmployerCommitmentsV2.Web.Extensions
+@inject UrlBuilder UrlBuilder
 
 @{
     ViewData["Title"] = "Access denied";
@@ -15,4 +16,4 @@
     </div>
 </div>
 
-<a class="govuk-button" href="@LinkGenerator.EmployerAccountsHome()">Go back to the service home page</a>
+<a class="govuk-button" href="@UrlBuilder.AccountsLink()">Go back to the service home page</a>

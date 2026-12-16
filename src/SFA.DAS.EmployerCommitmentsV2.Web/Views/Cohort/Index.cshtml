@@ -1,7 +1,7 @@
-﻿@inject ILinkGenerator LinkGenerator
-@using SFA.DAS.EmployerCommitmentsV2.Web.Extensions
+﻿@using SFA.DAS.Employer.Shared.UI
 @using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort
-@using SFA.DAS.EmployerUrlHelper.Mvc
+@inject UrlBuilder UrlBuilder
+
 @model SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort.IndexViewModel
 @{
     ViewData["Title"] = "Apprenticeships";
@@ -55,13 +55,13 @@
         </ul>
         
         <p>
-            <a href="@LinkGenerator.YourOrganisationsAndAgreements(Model.AccountHashedId)" class="govuk-link">
+            <a href="@UrlBuilder.AccountsLink("AccountsAgreements", Model.AccountHashedId)" class="govuk-link">
                 View your organisations (opens in new tab)
             </a>
         </p>
 
         <p>
-            <a href="@LinkGenerator.PayeSchemes(Model.AccountHashedId)" class="govuk-link">
+            <a href="@UrlBuilder.AccountsLink("AccountsSchemes", Model.AccountHashedId)" class="govuk-link">
                 View your PAYE
                 schemes (opens in new tab)
             </a>
@@ -85,7 +85,7 @@
 {
     @if (Model.Origin == Origin.Reservations)
     {
-        var url = Url.ReservationsLink($"accounts/{Model.AccountHashedId}/reservations/");
+        var url = UrlBuilder.ReservationsLink("ReservationsHome", Model.AccountHashedId);
         <a href="@url" id="back-link" class="govuk-back-link">Back</a>
     }
 }

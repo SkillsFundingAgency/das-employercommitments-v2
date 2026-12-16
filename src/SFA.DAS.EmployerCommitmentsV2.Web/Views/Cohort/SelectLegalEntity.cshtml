@@ -1,6 +1,7 @@
-﻿@using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort
-@using SFA.DAS.CommitmentsV2.Shared.Extensions
-@using SFA.DAS.EmployerUrlHelper.Mvc
+﻿@using SFA.DAS.CommitmentsV2.Shared.Extensions
+@using SFA.DAS.Employer.Shared.UI
+@using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort
+@inject UrlBuilder UrlBuilder
 
 @{
     ViewBag.Title = "Choose organisation";
@@ -61,11 +62,10 @@
 {
     @if (!string.IsNullOrWhiteSpace(Model.EncodedPledgeApplicationId))
     {
-        <a href="@Url.LevyTransferMatchingLink($"accounts/{Model.AccountHashedId}/applications/{Model.EncodedPledgeApplicationId}")" id="back-link" class="govuk-back-link">Back</a>
+        <a href="@UrlBuilder.TransfersLink("Application", Model.AccountHashedId, Model.EncodedPledgeApplicationId)" id="back-link" class="govuk-back-link">Back</a>
     }
     else
     {
         <a id="back-link" class="govuk-back-link" href="@Url.Action("Index", "Home", new {Model.AccountHashedId})">Back</a>
     }
-
 }

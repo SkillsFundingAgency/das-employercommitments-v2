@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
 using Moq;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Infrastructure;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Testing.AutoFixture;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -140,7 +140,7 @@ public class WhenGettingSelectFundingOptions
         AddApprenticeshipCacheModel cacheModel,
         [Frozen] Mock<ICacheStorageService> cacheStorageService,
         SelectFundingViewModel viewModel,
-        [Frozen] Mock<ILinkGenerator> linkGenerator,
+        [Frozen] UrlBuilder urlBuilder,
         [Frozen] Mock<IModelMapper> mockMapper,
         [Greedy] CohortController controller)
     {
@@ -158,22 +158,16 @@ public class WhenGettingSelectFundingOptions
 
         mockMapper.Setup(mapper => mapper.Map<SelectFundingViewModel>(cacheModel)).ReturnsAsync(viewModel);
 
-        var expectedReservationsPathAndQuery =
-            $"accounts/{cacheModel.AccountHashedId}/reservations/{cacheModel.AccountLegalEntityHashedId}/select?" +
-            $"&beforeProviderSelected=true" +
-            $"&apprenticeshipSessionKey={cacheModel.ApprenticeshipSessionKey}";
-
-        var expectedReservationsUrl = $"https://reservations.test.com/{expectedReservationsPathAndQuery}";
-        linkGenerator.Setup(x => x.ReservationsLink(expectedReservationsPathAndQuery))
-            .Returns(expectedReservationsUrl)
-            .Verifiable();
+        var expectedReservationsUrl = urlBuilder.ReservationsLink(
+            "SelectBeforeProviderSelected",
+            cacheModel.AccountHashedId,
+            cacheModel.AccountLegalEntityHashedId,
+            cacheModel.ApprenticeshipSessionKey.ToString());
 
         // Act
         var result = await controller.SelectFunding(cacheModel.ApprenticeshipSessionKey) as RedirectResult;
 
         // Assert
         result.Url.Should().Be(expectedReservationsUrl);
-        linkGenerator.Verify();
-        linkGenerator.VerifyNoOtherCalls();
     }
 }

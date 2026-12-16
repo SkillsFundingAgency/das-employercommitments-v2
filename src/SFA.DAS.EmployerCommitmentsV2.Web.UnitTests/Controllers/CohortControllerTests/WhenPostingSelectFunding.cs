@@ -5,7 +5,7 @@ using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.Encoding;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -17,7 +17,7 @@ public class WhenPostingSelectFunding
     private SelectFundingViewModel _model;
     private AddApprenticeshipCacheModel _cacheModel;
     private Mock<ICacheStorageService> _cacheStorageService;
-    private Mock<ILinkGenerator> _linkGenerator;
+    private UrlBuilder _urlBuilder;
 
     [SetUp]
     public void Arrange()
@@ -32,12 +32,11 @@ public class WhenPostingSelectFunding
         _cacheStorageService.Setup(x => x.RetrieveFromCache<AddApprenticeshipCacheModel>(_cacheModel.ApprenticeshipSessionKey))
            .ReturnsAsync(_cacheModel);
 
-        _linkGenerator = new Mock<ILinkGenerator>();
-        _linkGenerator.Setup(x => x.ReservationsLink(It.IsAny<string>())).Returns("https://reservations.com");
+        _urlBuilder = new UrlBuilder("test");
 
         _controller = new CohortController(Mock.Of<ICommitmentsApiClient>(),
             Mock.Of<ILogger<CohortController>>(),
-            _linkGenerator.Object,
+            _urlBuilder,
             Mock.Of<IModelMapper>(),
             Mock.Of<IEncodingService>(),
             Mock.Of<IApprovalsApiClient>(),
@@ -80,11 +79,12 @@ public class WhenPostingSelectFunding
 
         var result = await _controller.SelectFundingType(_model);
 
-        _linkGenerator.Verify(x => x.ReservationsLink($"accounts/{_cacheModel.AccountHashedId}/reservations/{_cacheModel.AccountLegalEntityHashedId}/select?" +
-                                                      $"&beforeProviderSelected=true" +
-                                                      $"&apprenticeshipSessionKey={_cacheModel.ApprenticeshipSessionKey}"));
         var redirectResult = result as RedirectResult;
-        redirectResult.Url.Should().Be("https://reservations.com");
+        redirectResult.Url.Should().Be(_urlBuilder.ReservationsLink(
+            "SelectBeforeProviderSelected",
+            _cacheModel.AccountHashedId,
+            _cacheModel.AccountLegalEntityHashedId,
+            _cacheModel.ApprenticeshipSessionKey.ToString()));
     }
 
     [TestCase(FundingType.CurrentLevy)]
