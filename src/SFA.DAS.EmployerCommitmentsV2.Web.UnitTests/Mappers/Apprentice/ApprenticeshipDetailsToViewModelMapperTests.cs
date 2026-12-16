@@ -100,11 +100,24 @@ public class ApprenticeshipDetailsToViewModelMapperTests
         GetApprenticeshipsResponse.ApprenticeshipDetailsResponse source,
         ApprenticeshipDetailsToViewModelMapper mapper)
     {
+        source.IlrWithdrawalReverted = false;
         var alertStrings = source.Alerts.Select(x => x.GetDescription());
 
         var result = await mapper.Map(source);
 
         result.Alerts.Should().BeEquivalentTo(alertStrings);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Shows_Withdrawal_Reversed_Alongside_Existing_Alerts(
+        GetApprenticeshipsResponse.ApprenticeshipDetailsResponse source,
+        ApprenticeshipDetailsToViewModelMapper mapper)
+    {
+        source.IlrWithdrawalReverted = true;
+
+        var result = await mapper.Map(source);
+
+        result.Alerts.Should().BeEquivalentTo(source.Alerts.Select(alert => alert.GetDescription()).Append("Withdrawal reversed"));
     }
 
     [Test, MoqAutoData]
