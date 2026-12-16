@@ -126,6 +126,7 @@ public class ApprenticeshipDetailsRequestToViewModelMapper : IMapper<Apprentices
                 HasPendingOverlappingTrainingDateRequest = hasPendingoverlappingTrainingDateRequest,
                 HasMultipleDeliveryModelOptions = response.HasMultipleDeliveryModelOptions,
                 EmploymentStatus = MapEmploymentStatus(response.Apprenticeship.EmployerVerificationStatus, response.Apprenticeship.EmployerVerificationNotes),
+                HiringPaymentStatus = response.Apprenticeship.HiringPaymentStatus,
                 LearningType = response.Apprenticeship.LearningType,
                 WithdrawnReasonCode = response.Apprenticeship.WithdrawnReasonCode,
                 FreezeStatus = response.PaymentsStatus?.FreezeStatus ?? false,

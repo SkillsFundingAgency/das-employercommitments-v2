@@ -81,6 +81,20 @@
                         <td class="govuk-table__cell"></td>
                     </tr>
                 }
+                @if (!string.IsNullOrEmpty(Model.HiringPaymentStatusDescription))
+                {
+                    <tr class="govuk-table__row">
+                        <th scope="row" class="govuk-table__header">Hiring payment</th>
+                        <td id="hiring-payment-status" class="govuk-table__cell">
+                            @Model.HiringPaymentStatusDescription
+                            @if (Model.ShowHiringPaymentContactUsLink)
+                            {
+                                <a class="govuk-link" href="https://apply.apprenticeships.education.gov.uk/Home/ContactUs" target="_blank" rel="noopener noreferrer">contact us (opens in new tab)</a>
+                            }
+                        </td>
+                        <td class="govuk-table__cell"></td>
+                    </tr>
+                }
                 @if (Model.TrainingProviderHistory != null && Model.TrainingProviderHistory.Count > 1)
                 {
                     <tr>
