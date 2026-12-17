@@ -37,4 +37,44 @@ public class UrlBuilderRouteTests
 
         Assert.That(url, Is.EqualTo($"{AccountsBaseUrl}/accounts/{accountHashedId}/teams"));
     }
+
+    [Test, AutoData]
+    public void SelectForAssign_WithAllValues_MatchesPreviousFormat(string accountHashedId, string legalEntityId, long providerId, string transferSenderId, string pledgeId, Guid sessionKey)
+    {
+        var url = _sut.ReservationsLink("SelectForAssign", accountHashedId, legalEntityId, providerId.ToString(), transferSenderId, pledgeId, sessionKey.ToString());
+
+        Assert.That(url, Does.EndWith($"accounts/{accountHashedId}/reservations/{legalEntityId}/select?providerId={providerId}&transferSenderId={transferSenderId}&encodedPledgeApplicationId={pledgeId}&apprenticeshipSessionKey={sessionKey}"));
+    }
+
+    [Test, AutoData]
+    public void SelectForAssign_WithNullOptionalValues_MatchesPreviousFormat(string accountHashedId, string legalEntityId, long providerId, Guid sessionKey)
+    {
+        var url = _sut.ReservationsLink("SelectForAssign", accountHashedId, legalEntityId, providerId.ToString(), null, null, sessionKey.ToString());
+
+        Assert.That(url, Does.EndWith($"accounts/{accountHashedId}/reservations/{legalEntityId}/select?providerId={providerId}&transferSenderId=&encodedPledgeApplicationId=&apprenticeshipSessionKey={sessionKey}"));
+    }
+
+    [Test, AutoData]
+    public void SelectBeforeProviderSelected_BuildsPathCorrectly(string accountHashedId, string legalEntityId, Guid sessionKey)
+    {
+        var url = _sut.ReservationsLink("SelectBeforeProviderSelected", accountHashedId, legalEntityId, sessionKey.ToString());
+
+        Assert.That(url, Does.EndWith($"accounts/{accountHashedId}/reservations/{legalEntityId}/select?beforeProviderSelected=true&apprenticeshipSessionKey={sessionKey}"));
+    }
+
+    [Test, AutoData]
+    public void SelectFromCohortDetails_WithNullOptionalValues_MatchesPreviousFormat(string accountHashedId, string legalEntityId, string cohortReference)
+    {
+        var url = _sut.ReservationsLink("SelectFromCohortDetails", accountHashedId, legalEntityId, cohortReference, null, null);
+
+        Assert.That(url, Does.EndWith($"accounts/{accountHashedId}/reservations/{legalEntityId}/select?cohortReference={cohortReference}&transferSenderId=&encodedPledgeApplicationId="));
+    }
+
+    [Test, AutoData]
+    public void ReservationsHome_BuildsPathCorrectly(string accountHashedId)
+    {
+        var url = _sut.ReservationsLink("ReservationsHome", accountHashedId);
+
+        Assert.That(url, Does.EndWith($"accounts/{accountHashedId}/reservations"));
+    }
 }
