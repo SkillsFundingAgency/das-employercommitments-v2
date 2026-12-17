@@ -21,8 +21,6 @@ public class WhenViewingEmployerAgreement
     private Mock<IModelMapper> _modelMapper;
     private UrlBuilder _urlBuilder;
     private Mock<ICacheStorageService> _cacheStorageService;
-    private string _organisationAgreementsUrl;
-    private string _agreementUrl;
     private int? cohortId = 123;
 
     [SetUp]
@@ -35,12 +33,10 @@ public class WhenViewingEmployerAgreement
 
         _viewEmployerAgreementModel = autoFixture.Create<ViewEmployerAgreementModel>();
         _viewEmployerAgreementRequest = autoFixture.Create<ViewEmployerAgreementRequest>();
+        _viewEmployerAgreementRequest.AccountHashedId = "ACCHASHID123";
+        _viewEmployerAgreementRequest.AgreementHashedId = "AGREEMENTHASHID123";
         _modelMapper.Setup(x => x.Map<ViewEmployerAgreementRequest>(It.IsAny<DetailsViewModel>()))
             .ReturnsAsync(_viewEmployerAgreementRequest);
-
-        _organisationAgreementsUrl = _urlBuilder.AccountsLink("AccountsAgreements", _viewEmployerAgreementRequest.AccountHashedId);
-        _agreementUrl = _urlBuilder.AccountsLink(
-            "AboutYourAgreement", _viewEmployerAgreementRequest.AccountHashedId, _viewEmployerAgreementRequest.AgreementHashedId);
 
         _controller = new CohortController(Mock.Of<ICommitmentsApiClient>(),
             Mock.Of<ILogger<CohortController>>(),
@@ -66,7 +62,7 @@ public class WhenViewingEmployerAgreement
 
         // Assert
         Assert.That(result, Is.Not.Null);
-        Assert.That(result.Url, Is.EqualTo(_organisationAgreementsUrl));
+        Assert.That(result.Url, Is.EqualTo("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/agreements"));
     }
 
     [Test]
@@ -80,6 +76,6 @@ public class WhenViewingEmployerAgreement
 
         // Assert
         Assert.That(result, Is.Not.Null);
-        Assert.That(result.Url, Is.EqualTo(_agreementUrl));
+        Assert.That(result.Url, Is.EqualTo("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/agreements/AGREEMENTHASHID123/about-your-agreement"));
     }
 }
