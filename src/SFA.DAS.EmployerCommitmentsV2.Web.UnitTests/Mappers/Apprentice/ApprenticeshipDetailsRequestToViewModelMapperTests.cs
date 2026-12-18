@@ -67,6 +67,33 @@ namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Mappers.Apprentice
         }
 
         [Test]
+        public async Task WithdrawnPreInstalmentStatus_IsAvailableToViewModel()
+        {
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.HiringPaymentStatus = 1;
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.Status = ApprenticeshipStatus.Stopped;
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.StopDate = DateTime.UtcNow;
+
+            var result = await _mapper.Map(_request);
+
+            result.HiringPaymentStatus.Should().Be(1);
+            result.ApprenticeshipStatus.Should().Be(ApprenticeshipStatus.Stopped);
+            result.StopDate.Should().NotBeNull();
+            result.HiringPaymentStatusDescription.Should().Be("Not eligible: apprentice withdrawn");
+        }
+
+        [Test]
+        public async Task WithdrawnPostInstalmentStatus_UsesExistingDescription()
+        {
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.HiringPaymentStatus = 4;
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.Status = ApprenticeshipStatus.Stopped;
+            GetManageApprenticeshipDetailsResponse.Apprenticeship.StopDate = DateTime.UtcNow;
+
+            var result = await _mapper.Map(_request);
+
+            result.HiringPaymentStatusDescription.Should().Be("Eligible for first payment");
+        }
+
+        [Test]
         public async Task NullHiringPaymentStatus_IsMapped()
         {
             GetManageApprenticeshipDetailsResponse.Apprenticeship.HiringPaymentStatus = null;

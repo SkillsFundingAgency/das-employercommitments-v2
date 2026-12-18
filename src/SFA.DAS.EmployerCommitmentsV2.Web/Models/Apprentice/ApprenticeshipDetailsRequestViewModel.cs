@@ -47,10 +47,23 @@ public class ApprenticeshipDetailsRequestViewModel : IAuthorizationContextModel
     public string CohortReference { get; set; }
     public string EmploymentStatus { get; set; }
     public int? HiringPaymentStatus { get; set; }
+    public const string HiringPaymentWithdrawnDescription = "Not eligible: apprentice withdrawn";
+
+    // Withdrawn before a first-instalment outcome: EVS/Payments sends no further event
+    public bool IsHiringPaymentWithdrawnOverride =>
+        ApprenticeshipStatus == ApprenticeshipStatus.Stopped
+        && StopDate.HasValue
+        && (HiringPaymentStatusCode?)HiringPaymentStatus is HiringPaymentStatusCode.PreEmploymentVerificationInProgress
+            or HiringPaymentStatusCode.PassedPreEmploymentCheck
+            or HiringPaymentStatusCode.FailedPreEmploymentCheck
+            or HiringPaymentStatusCode.PreEmploymentVerificationFailed;
+
     public string HiringPaymentStatusDescription =>
-        HiringPaymentStatus is int status && Enum.IsDefined(typeof(HiringPaymentStatusCode), (HiringPaymentStatusCode)status)
-            ? ((HiringPaymentStatusCode)status).GetEnumDescription()
-            : string.Empty;
+        IsHiringPaymentWithdrawnOverride
+            ? HiringPaymentWithdrawnDescription
+            : HiringPaymentStatus is int status && Enum.IsDefined(typeof(HiringPaymentStatusCode), (HiringPaymentStatusCode)status)
+                ? ((HiringPaymentStatusCode)status).GetEnumDescription()
+                : string.Empty;
     public bool ShowHiringPaymentContactUsLink =>
         (HiringPaymentStatusCode?)HiringPaymentStatus is HiringPaymentStatusCode.PreEmploymentVerificationFailed
             or HiringPaymentStatusCode.FirstInstalmentEmploymentVerificationFailed
