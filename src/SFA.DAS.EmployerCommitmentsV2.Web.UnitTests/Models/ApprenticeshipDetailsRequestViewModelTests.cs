@@ -73,6 +73,79 @@ public class ApprenticeshipDetailsRequestViewModelTests
         viewModel.HiringPaymentStatusDescription.Should().Be(expectedText);
     }
 
+    [TestCase(1, false)]
+    [TestCase(2, false)]
+    [TestCase(3, false)]
+    [TestCase(8, true)]
+    public void WithdrawnBeforeFirstInstalmentOutcome_ShowsWithdrawnDescription(int status, bool expectedLink)
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel
+        {
+            HiringPaymentStatus = status,
+            ApprenticeshipStatus = ApprenticeshipStatus.Stopped,
+            StopDate = DateTime.UtcNow
+        };
+
+        viewModel.HiringPaymentStatusDescription.Should().Be("Not eligible: apprentice withdrawn");
+        viewModel.ShowHiringPaymentContactUsLink.Should().Be(expectedLink);
+    }
+
+    [TestCase(4, "Eligible for first payment", false)]
+    [TestCase(5, "Not eligible: not employed", false)]
+    [TestCase(6, "Eligible for second payment", false)]
+    [TestCase(7, "Not eligible for second payment", false)]
+    [TestCase(9, "Could not complete employment checks:", true)]
+    [TestCase(10, "Could not complete employment checks:", true)]
+    public void WithdrawnAfterFirstInstalmentOutcome_KeepsExistingDescription(int status, string expectedText, bool expectedLink)
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel
+        {
+            HiringPaymentStatus = status,
+            ApprenticeshipStatus = ApprenticeshipStatus.Stopped,
+            StopDate = DateTime.UtcNow
+        };
+
+        viewModel.HiringPaymentStatusDescription.Should().Be(expectedText);
+        viewModel.ShowHiringPaymentContactUsLink.Should().Be(expectedLink);
+    }
+
+    [Test]
+    public void NotWithdrawn_PreInstalmentStatus_KeepsExistingDescription()
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel
+        {
+            HiringPaymentStatus = 1,
+            ApprenticeshipStatus = ApprenticeshipStatus.Live
+        };
+
+        viewModel.HiringPaymentStatusDescription.Should().Be("Checking apprentice is a new employee");
+    }
+
+    [Test]
+    public void StoppedWithoutStopDate_KeepsPreInstalmentDescription()
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel
+        {
+            HiringPaymentStatus = 1,
+            ApprenticeshipStatus = ApprenticeshipStatus.Stopped,
+            StopDate = null
+        };
+
+        viewModel.HiringPaymentStatusDescription.Should().Be("Checking apprentice is a new employee");
+    }
+
+    [Test]
+    public void WithdrawnWithNullHiringPaymentStatus_HasNoDescription()
+    {
+        var viewModel = new ApprenticeshipDetailsRequestViewModel
+        {
+            ApprenticeshipStatus = ApprenticeshipStatus.Stopped,
+            StopDate = DateTime.UtcNow
+        };
+
+        viewModel.HiringPaymentStatusDescription.Should().BeEmpty();
+    }
+
     [Test]
     public void NullHiringPaymentStatus_HasNoDescriptionOrLink()
     {
