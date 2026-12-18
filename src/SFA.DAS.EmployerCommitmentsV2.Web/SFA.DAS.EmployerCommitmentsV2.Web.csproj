@@ -36,7 +36,7 @@
 		<PackageReference Include="SFA.DAS.EmailValidationService" Version="17.1.87" />
 		<PackageReference Include="SFA.DAS.GovUK.Auth" Version="17.1.141" />
 		<PackageReference Include="SFA.DAS.Configuration.AzureTableStorage" Version="17.1.113" />
-		<PackageReference Include="SFA.DAS.Employer.Shared.UI" Version="17.1.218-prerelease-4" />		
+		<PackageReference Include="SFA.DAS.Employer.Shared.UI" Version="17.1.225-prerelease-10" />		
 		<PackageReference Include="SFA.DAS.InputValidation" Version="17.1.100" />
 		<PackageReference Include="SFA.DAS.Validation.Mvc" Version="6.0.31" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
