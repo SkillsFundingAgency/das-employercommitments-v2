@@ -1,4 +1,5 @@
-@using SFA.DAS.EmployerUrlHelper.Mvc
+@using SFA.DAS.Employer.Shared.UI
+@inject UrlBuilder UrlBuilder
 @model SFA.DAS.EmployerCommitmentsV2.Web.Models.Home.IndexViewModel
 
 @{
@@ -40,7 +41,7 @@
     <div class="govuk-breadcrumbs">
         <ol class="govuk-breadcrumbs__list">
             <li class="govuk-breadcrumbs__list-item">
-                <a class="govuk-breadcrumbs__link" id="breadcrumb-home" href="@Url.AccountsLink($"/accounts/{Model.AccountHashedId}/teams")">Home</a>
+                <a class="govuk-breadcrumbs__link" id="breadcrumb-home" href="@UrlBuilder.AccountsLink("AccountsHome", Model.AccountHashedId)">Home</a>
             </li>
             <li class="govuk-breadcrumbs__list-item" aria-current="page">Learners</li>
         </ol>

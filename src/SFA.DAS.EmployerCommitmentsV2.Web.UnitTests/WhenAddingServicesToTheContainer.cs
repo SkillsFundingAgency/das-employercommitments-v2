@@ -14,7 +14,6 @@ using SFA.DAS.EmployerCommitmentsV2.Web.Mappers.Apprentice;
 using SFA.DAS.EmployerCommitmentsV2.Web.Mappers.Cohort;
 using SFA.DAS.EmployerCommitmentsV2.Web.ServiceRegistrations;
 using SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Stubs;
-using SFA.DAS.EmployerUrlHelper.Configuration;
 using SFA.DAS.Encoding;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests;
@@ -38,7 +37,6 @@ public class WhenAddingServicesToTheContainer
     [TestCase(typeof(CommitmentsClientApiConfiguration))]
     [TestCase(typeof(CommitmentPermissionsApiClientConfiguration))]
     [TestCase(typeof(EncodingConfig))]
-    [TestCase(typeof(EmployerUrlHelperConfiguration))]
     [TestCase(typeof(ApprovalsApiClientConfiguration))]
     public void Then_The_Dependencies_Are_Correctly_Resolved_For_Configuration(Type toResolve)
     {
@@ -139,9 +137,7 @@ public class WhenAddingServicesToTheContainer
         {
             InitialData = new List<KeyValuePair<string, string>>
             {
-                new($"{ConfigurationKeys.Encoding}", "{'Encodings':[{'EncodingType':'AccountId','Salt':'test','MinHashLength':6,'Alphabet':'46789BCDFGHJKLMNPRSTVWXY'}]}"),
-
-                new($"{ConfigurationKeys.EmployerUrlConfiguration}:AccountsBaseUrl", "https://local.test/"),
+                new($"{ConfigurationKeys.Encoding}", "{'Encodings':[{'EncodingType':'AccountId','Salt':'test','MinHashLength':6,'Alphabet':'46789BCDFGHJKLMNPRSTVWXY'}]}"),                
 
                 new($"{ConfigurationKeys.EmployerCommitmentsV2}:UseStubEmployerAccountsApiClient", "true"),
                 new($"{ConfigurationKeys.EmployerCommitmentsV2}:UseGovSignIn", "true"),

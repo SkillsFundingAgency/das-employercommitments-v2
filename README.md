@@ -9,8 +9,7 @@ Functionality within EmployerCommitmentsV2 requires Commitments Api v2 (https://
 * Clone this repo: https://github.com/SkillsFundingAgency/das-employercommitments-v2
 * Obtain cloud config for:
   * SFA.DAS.EmployerCommitmentsV2
-  * SFA.DAS.Employer.Shared.UI
-  * SFA.DAS.EmployerUrlHelper
+  * SFA.DAS.Employer.Shared.UI  
   * SFA.DAS.Encoding
 * Start Microsoft Azure Storage Emulator
 * Run SFA.DAS.EmployerCommitmentsV2.Web (run under kestrel)

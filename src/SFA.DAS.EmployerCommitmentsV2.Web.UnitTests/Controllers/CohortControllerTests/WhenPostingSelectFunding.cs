@@ -5,7 +5,7 @@ using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.Encoding;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -17,7 +17,7 @@ public class WhenPostingSelectFunding
     private SelectFundingViewModel _model;
     private AddApprenticeshipCacheModel _cacheModel;
     private Mock<ICacheStorageService> _cacheStorageService;
-    private Mock<ILinkGenerator> _linkGenerator;
+    private UrlBuilder _urlBuilder;
 
     [SetUp]
     public void Arrange()
@@ -26,18 +26,20 @@ public class WhenPostingSelectFunding
         _model = autoFixture.Create<SelectFundingViewModel>();
 
         _cacheModel = autoFixture.Create<AddApprenticeshipCacheModel>();
+        _model.ApprenticeshipSessionKey = Guid.Parse("9a3f634c-72f1-4f64-971c-3debc9618956");
         _cacheModel.ApprenticeshipSessionKey = _model.ApprenticeshipSessionKey.Value;
+        _cacheModel.AccountHashedId = "ACCHASHID123";
+        _cacheModel.AccountLegalEntityHashedId = "ACCLEAGALHASHID123";
 
         _cacheStorageService = new Mock<ICacheStorageService>();
         _cacheStorageService.Setup(x => x.RetrieveFromCache<AddApprenticeshipCacheModel>(_cacheModel.ApprenticeshipSessionKey))
            .ReturnsAsync(_cacheModel);
 
-        _linkGenerator = new Mock<ILinkGenerator>();
-        _linkGenerator.Setup(x => x.ReservationsLink(It.IsAny<string>())).Returns("https://reservations.com");
+        _urlBuilder = new UrlBuilder("test");
 
         _controller = new CohortController(Mock.Of<ICommitmentsApiClient>(),
             Mock.Of<ILogger<CohortController>>(),
-            _linkGenerator.Object,
+            _urlBuilder,
             Mock.Of<IModelMapper>(),
             Mock.Of<IEncodingService>(),
             Mock.Of<IApprovalsApiClient>(),
@@ -80,11 +82,8 @@ public class WhenPostingSelectFunding
 
         var result = await _controller.SelectFundingType(_model);
 
-        _linkGenerator.Verify(x => x.ReservationsLink($"accounts/{_cacheModel.AccountHashedId}/reservations/{_cacheModel.AccountLegalEntityHashedId}/select?" +
-                                                      $"&beforeProviderSelected=true" +
-                                                      $"&apprenticeshipSessionKey={_cacheModel.ApprenticeshipSessionKey}"));
         var redirectResult = result as RedirectResult;
-        redirectResult.Url.Should().Be("https://reservations.com");
+        redirectResult.Url.Should().Be("https://securefunding.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/reservations/ACCLEAGALHASHID123/select?beforeProviderSelected=true&apprenticeshipSessionKey=9a3f634c-72f1-4f64-971c-3debc9618956");
     }
 
     [TestCase(FundingType.CurrentLevy)]

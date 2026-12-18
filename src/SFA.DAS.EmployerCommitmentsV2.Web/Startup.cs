@@ -8,8 +8,6 @@ using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 using SFA.DAS.EmployerCommitmentsV2.Web.Logging;
 using SFA.DAS.EmployerCommitmentsV2.Web.Middleware;
 using SFA.DAS.EmployerCommitmentsV2.Web.ServiceRegistrations;
-using SFA.DAS.EmployerUrlHelper.DependencyResolution;
-using SFA.DAS.GovUK.Auth.Extensions;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web;
 
@@ -46,7 +44,6 @@ public class Startup
             .AddDasMaMenuConfiguration(_configuration)
             .AddDasMvc()
             .AddUrlHelper()
-            .AddEmployerUrlHelper()
             .AddMemoryCache()
             .AddCache(_environment, _configuration)
             .AddOpenTelemetryRegistration(_configuration)

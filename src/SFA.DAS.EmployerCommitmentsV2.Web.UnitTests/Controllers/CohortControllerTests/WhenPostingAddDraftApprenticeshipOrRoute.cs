@@ -3,12 +3,12 @@ using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Api.Types.Responses;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.CommitmentsV2.Types.Dtos;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Requests;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Encoding;
 using SFA.DAS.Testing.AutoFixture;
 using CreateCohortResponse = SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses.CreateCohortResponse;
@@ -50,7 +50,7 @@ public class WhenPostingAddDraftApprenticeshipOrRoute
         var controller = new CohortController(
             commitmentsApiClient.Object,
             Mock.Of<ILogger<CohortController>>(),
-            Mock.Of<ILinkGenerator>(),
+            new UrlBuilder("test"),
             mockMapper.Object,
             Mock.Of<IEncodingService>(),
             approvalsApiClient.Object,
@@ -85,7 +85,7 @@ public class WhenPostingAddDraftApprenticeshipOrRoute
         var controller = new CohortController(
          Mock.Of<ICommitmentsApiClient>(),
          Mock.Of<ILogger<CohortController>>(),
-         Mock.Of<ILinkGenerator>(),
+         new UrlBuilder("test"),
          Mock.Of<IModelMapper>(),
          Mock.Of<IEncodingService>(),
          Mock.Of<IApprovalsApiClient>(),
@@ -121,7 +121,7 @@ public class WhenPostingAddDraftApprenticeshipOrRoute
         var controller = new CohortController(
          Mock.Of<ICommitmentsApiClient>(),
          Mock.Of<ILogger<CohortController>>(),
-         Mock.Of<ILinkGenerator>(),
+         new UrlBuilder("test"),
          Mock.Of<IModelMapper>(),
          Mock.Of<IEncodingService>(),
          Mock.Of<IApprovalsApiClient>(),

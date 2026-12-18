@@ -4,7 +4,6 @@ using SFA.DAS.CommitmentsV2.Api.Client.Configuration;
 using SFA.DAS.EAS.Account.Api.Client;
 using SFA.DAS.Employer.Shared.UI.Models;
 using SFA.DAS.EmployerCommitmentsV2.Configuration;
-using SFA.DAS.EmployerUrlHelper.Configuration;
 using SFA.DAS.Encoding;
 using SFA.DAS.GovUK.Auth.Configuration;
 
@@ -18,8 +17,7 @@ public static class ConfigurationServiceRegistrations
 
         services.AddConfigurationFor<CommitmentsClientApiConfiguration>(configuration, ConfigurationKeys.CommitmentsApiClientConfiguration);
 
-        services.AddConfigurationFor<CommitmentPermissionsApiClientConfiguration>(configuration, ConfigurationKeys.CommitmentsApiClientConfiguration);
-        services.AddConfigurationFor<EmployerUrlHelperConfiguration>(configuration, ConfigurationKeys.EmployerUrlConfiguration);
+        services.AddConfigurationFor<CommitmentPermissionsApiClientConfiguration>(configuration, ConfigurationKeys.CommitmentsApiClientConfiguration);        
         services.AddConfigurationFor<GovUkOidcConfiguration>(configuration, ConfigurationKeys.GovUkSignInConfiguration);
 
         var encodingConfigJson = configuration.GetSection(ConfigurationKeys.Encoding).Value;

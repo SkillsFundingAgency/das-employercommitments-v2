@@ -1,14 +1,15 @@
+using AutoFixture.Kernel;
 using FluentAssertions;
 using Microsoft.AspNetCore.Routing;
 using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Api.Types.Requests;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals.Responses;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Testing.AutoFixture;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -139,20 +140,25 @@ public class WhenCallingPostAssign
 
     [Test, MoqAutoData]
     public async Task And_Employer_Adding_Apprentices_And_No_Reservation_Then_Redirect_To_Reservation_Selection(
-        [Frozen] Mock<ILinkGenerator> linkGenerator,
+        IFixture fixture,
         AssignViewModel viewModel,
         AddApprenticeshipCacheModel cacheModel,
-        [Frozen] Mock<ICacheStorageService> cacheStorageService,
-        [Greedy] CohortController controller)
+        [Frozen] Mock<ICacheStorageService> cacheStorageService)
     {
+        fixture.Inject(new UrlBuilder("test"));
+        fixture.Customize(new ConstructorCustomization(typeof(CohortController), new GreedyConstructorQuery()));
+        var controller = fixture.Create<CohortController>();
         cacheModel.ReservationId = null;
 
         cacheStorageService
            .Setup(x => x.RetrieveFromCache<AddApprenticeshipCacheModel>(cacheModel.ApprenticeshipSessionKey))
            .ReturnsAsync(cacheModel);
 
-        const string reservationsUrl = "RESERVATIONS-URL";
-        linkGenerator.Setup(x => x.ReservationsLink(It.IsAny<string>())).Returns(reservationsUrl);
+        viewModel.ApprenticeshipSessionKey = cacheModel.ApprenticeshipSessionKey;
+        var reservationsUrl =
+            $"https://securefunding.test-eas.apprenticeships.education.gov.uk/accounts/{cacheModel.AccountHashedId}/reservations/{cacheModel.AccountLegalEntityHashedId}/select" +
+            $"?providerId={cacheModel.ProviderId}&transferSenderId={cacheModel.TransferSenderId}" +
+            $"&encodedPledgeApplicationId={cacheModel.EncodedPledgeApplicationId}&apprenticeshipSessionKey={cacheModel.ApprenticeshipSessionKey}";
         viewModel.ReservationId = null;
         viewModel.FundingType = null;
         viewModel.WhoIsAddingApprentices = WhoIsAddingApprentices.Employer;

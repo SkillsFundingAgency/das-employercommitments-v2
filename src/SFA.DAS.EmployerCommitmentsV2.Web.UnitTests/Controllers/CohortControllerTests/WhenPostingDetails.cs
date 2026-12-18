@@ -1,11 +1,11 @@
-﻿using SFA.DAS.CommitmentsV2.Api.Client;
+﻿using FluentAssertions;
+using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
-using SFA.DAS.EmployerCommitmentsV2.Services.Approvals;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.Encoding;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -72,7 +72,7 @@ public class WhenPostingDetails
         private readonly long _cohortId;
         private readonly string _accountHashedId;
         private readonly string _accountLegalEntityHashedId;
-        private readonly string _linkGeneratorResult;
+        private readonly UrlBuilder _urlBuilder;
         private readonly AcknowledgementRequest _acknowledgementRequest;
         private readonly ViewEmployerAgreementRequest _viewEmployerAgreementRequest;
         private readonly Mock<IModelMapper> _modelMapper;
@@ -80,11 +80,10 @@ public class WhenPostingDetails
         public WhenPostingDetailsFixture()
         {
             var autoFixture = new Fixture();
-                
-            var linkGenerator = new Mock<ILinkGenerator>();
+            _urlBuilder = new UrlBuilder("test");
 
             _cohortId = autoFixture.Create<long>();
-            _accountHashedId = autoFixture.Create<string>();
+            _accountHashedId = "ACCHASHID123";
             _accountLegalEntityHashedId = autoFixture.Create<string>();
 
             _viewModel = new DetailsViewModel
@@ -97,8 +96,8 @@ public class WhenPostingDetails
             _acknowledgementRequest = new AcknowledgementRequest();
             _viewEmployerAgreementRequest = new ViewEmployerAgreementRequest
             {
-                AccountHashedId = autoFixture.Create<string>(),
-                AgreementHashedId = autoFixture.Create<string>()
+                AccountHashedId = "ACCHASHID123",
+                AgreementHashedId = "AGREEMENTHASHID123"
             };
 
             _modelMapper = new Mock<IModelMapper>();
@@ -110,14 +109,9 @@ public class WhenPostingDetails
                     x.Map<ViewEmployerAgreementRequest>(It.Is<DetailsViewModel>(vm => vm == _viewModel)))
                 .ReturnsAsync(_viewEmployerAgreementRequest);
 
-            _linkGeneratorResult = autoFixture.Create<string>();
-
-            linkGenerator.Setup(x => x.AccountsLink(It.IsAny<string>()))
-                .Returns(_linkGeneratorResult);
-
             _controller = new CohortController(Mock.Of<ICommitmentsApiClient>(),
                 Mock.Of<ILogger<CohortController>>(),
-                linkGenerator.Object,
+                _urlBuilder,
                 _modelMapper.Object,
                 Mock.Of<IEncodingService>(),
                 Mock.Of<IApprovalsApiClient>(),
@@ -160,14 +154,14 @@ public class WhenPostingDetails
         {
             Assert.That(_result, Is.InstanceOf<RedirectResult>());
             var redirect = (RedirectResult) _result;
-            Assert.That(redirect.Url, Is.EqualTo(_linkGeneratorResult));
+            redirect.Url.Should().Be("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/agreements/AGREEMENTHASHID123/about-your-agreement");
         }
 
         public void VerifyRedirectedToHomepage()
         {
             Assert.That(_result, Is.InstanceOf<RedirectResult>());
             var redirect = (RedirectResult)_result;
-            Assert.That(redirect.Url, Is.EqualTo(_linkGeneratorResult));
+            redirect.Url.Should().Be("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/teams");
         }
     }
 }

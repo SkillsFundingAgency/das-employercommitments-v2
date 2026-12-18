@@ -1,7 +1,8 @@
 ﻿@using Microsoft.AspNetCore.Http
 @using SFA.DAS.CommitmentsV2.Shared.Extensions
 @using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort
-@using SFA.DAS.EmployerUrlHelper.Mvc
+@using SFA.DAS.Employer.Shared.UI
+@inject UrlBuilder UrlBuilder
 @model SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort.SelectProviderViewModel
 
 @inject IHttpContextAccessor ContextAccessor;
@@ -81,7 +82,7 @@
     }
     else if (Model.Origin == Origin.LevyTransferMatching && isLtmWebOrigin)
     {
-        <a href="@Url.LevyTransferMatchingLink($"accounts/{Model.AccountHashedId}/applications/{Model.EncodedPledgeApplicationId}")"
+        <a href="@UrlBuilder.TransfersLink("Application", Model.AccountHashedId, Model.EncodedPledgeApplicationId)"
            id="back-link" class="govuk-back-link">Back</a>
     }
     else if (Model.Origin == Origin.LevyTransferMatching && !isLtmWebOrigin)

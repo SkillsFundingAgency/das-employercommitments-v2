@@ -4,6 +4,7 @@ using SFA.DAS.CommitmentsV2.Api.Types.Requests;
 using SFA.DAS.CommitmentsV2.Api.Types.Validation;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.CommitmentsV2.Shared.Models;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Exceptions;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
@@ -13,7 +14,6 @@ using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Shared;
 using SFA.DAS.EmployerCommitmentsV2.Web.RouteValues;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Encoding;
 using SFA.DAS.Http;
 
@@ -24,7 +24,7 @@ namespace SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 public class CohortController(
     ICommitmentsApiClient commitmentsApiClient,
     ILogger<CohortController> logger,
-    ILinkGenerator linkGenerator,
+    UrlBuilder urlBuilder,
     IModelMapper modelMapper,
     IEncodingService encodingService,
     IApprovalsApiClient approvalsApiClient,
@@ -63,7 +63,7 @@ public class CohortController(
                 }
             case CohortDetailsOptions.Homepage:
                 {
-                    return Redirect(linkGenerator.AccountsLink($"accounts/{viewModel.AccountHashedId}/teams"));
+                    return Redirect(urlBuilder.AccountsLink("AccountsHome", viewModel.AccountHashedId));
                 }
             default:
                 throw new ArgumentOutOfRangeException(nameof(viewModel.Selection));
@@ -89,11 +89,10 @@ public class CohortController(
     {
         if (request.AgreementHashedId == null)
         {
-            return Redirect(linkGenerator.AccountsLink($"accounts/{request.AccountHashedId}/agreements/"));
+            return Redirect(urlBuilder.AccountsLink("AccountsAgreements", request.AccountHashedId));
         }
 
-        return Redirect(linkGenerator.AccountsLink(
-            $"accounts/{request.AccountHashedId}/agreements/{request.AgreementHashedId}/about-your-agreement"));
+        return Redirect(urlBuilder.AccountsLink("AboutYourAgreement", request.AccountHashedId, request.AgreementHashedId));
     }
 
     [Route("{cohortReference}/delete")]
@@ -273,12 +272,14 @@ public class CohortController(
 
         if (NeedsToGetAReservation())
         {
-            var url = linkGenerator.ReservationsLink(
-                $"accounts/{cacheModel.AccountHashedId}/reservations/{cacheModel.AccountLegalEntityHashedId}/select?" +
-                $"providerId={cacheModel.ProviderId}" +
-                $"&transferSenderId={cacheModel.TransferSenderId}" +
-                $"&encodedPledgeApplicationId={cacheModel.EncodedPledgeApplicationId}" +
-                $"&apprenticeshipSessionKey={cacheModel.ApprenticeshipSessionKey}");
+            var url = urlBuilder.ReservationsLink(
+                "SelectForAssign",
+                cacheModel.AccountHashedId,
+                cacheModel.AccountLegalEntityHashedId,
+                cacheModel.ProviderId.ToString(),
+                cacheModel.TransferSenderId,
+                cacheModel.EncodedPledgeApplicationId,
+                cacheModel.ApprenticeshipSessionKey.ToString());
             return Redirect(url);
         }
 
@@ -615,10 +616,11 @@ public class CohortController(
 
             case FundingType.UnallocatedReservations:
                 {
-                    var url = linkGenerator.ReservationsLink(
-                        $"accounts/{cacheModel.AccountHashedId}/reservations/{cacheModel.AccountLegalEntityHashedId}/select?" +
-                        $"&beforeProviderSelected=true" +
-                        $"&apprenticeshipSessionKey={cacheModel.ApprenticeshipSessionKey}");
+                    var url = urlBuilder.ReservationsLink(
+                                "SelectBeforeProviderSelected",
+                                cacheModel.AccountHashedId,
+                                cacheModel.AccountLegalEntityHashedId,
+                                cacheModel.ApprenticeshipSessionKey.ToString());
                     return Redirect(url);
                 }
             default:
@@ -804,8 +806,10 @@ public class CohortController(
 
     private string GenerateReservationUrl(AddApprenticeshipCacheModel cacheModel)
     {
-        return linkGenerator.ReservationsLink(
-            $"accounts/{cacheModel.AccountHashedId}/reservations/{cacheModel.AccountLegalEntityHashedId}/select?" +
-            $"&beforeProviderSelected=true&apprenticeshipSessionKey={cacheModel.ApprenticeshipSessionKey}");
+        return urlBuilder.ReservationsLink(
+            "SelectBeforeProviderSelected",
+            cacheModel.AccountHashedId,
+            cacheModel.AccountLegalEntityHashedId,
+            cacheModel.ApprenticeshipSessionKey.ToString());
     }
 }

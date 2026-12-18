@@ -7,7 +7,7 @@ using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.Encoding;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -19,10 +19,8 @@ public class WhenViewingEmployerAgreement
     private ViewEmployerAgreementRequest _viewEmployerAgreementRequest;
     private ViewEmployerAgreementModel _viewEmployerAgreementModel;
     private Mock<IModelMapper> _modelMapper;
-    private Mock<ILinkGenerator> _linkGenerator;
+    private UrlBuilder _urlBuilder;
     private Mock<ICacheStorageService> _cacheStorageService;
-    private string _organisationAgreementsUrl;
-    private string _agreementUrl;
     private int? cohortId = 123;
 
     [SetUp]
@@ -30,20 +28,19 @@ public class WhenViewingEmployerAgreement
     {
         var autoFixture = new Fixture();
         _modelMapper = new Mock<IModelMapper>();
-        _linkGenerator = new Mock<ILinkGenerator>();
+        _urlBuilder = new UrlBuilder("test");
         _cacheStorageService = new Mock<ICacheStorageService>();
 
         _viewEmployerAgreementModel = autoFixture.Create<ViewEmployerAgreementModel>();
         _viewEmployerAgreementRequest = autoFixture.Create<ViewEmployerAgreementRequest>();
+        _viewEmployerAgreementRequest.AccountHashedId = "ACCHASHID123";
+        _viewEmployerAgreementRequest.AgreementHashedId = "AGREEMENTHASHID123";
         _modelMapper.Setup(x => x.Map<ViewEmployerAgreementRequest>(It.IsAny<DetailsViewModel>()))
             .ReturnsAsync(_viewEmployerAgreementRequest);
 
-        _organisationAgreementsUrl = $"accounts/{_viewEmployerAgreementRequest.AccountHashedId}/agreements/";
-        _agreementUrl = $"accounts/{_viewEmployerAgreementRequest.AccountHashedId}/agreements/{_viewEmployerAgreementRequest.AgreementHashedId}/about-your-agreement";
-
         _controller = new CohortController(Mock.Of<ICommitmentsApiClient>(),
             Mock.Of<ILogger<CohortController>>(),
-            _linkGenerator.Object,
+            _urlBuilder,
             _modelMapper.Object,
             Mock.Of<IEncodingService>(),
             Mock.Of<IApprovalsApiClient>(),
@@ -59,15 +56,13 @@ public class WhenViewingEmployerAgreement
     public async Task Then_User_Is_Redirected_To_View_Organisations_Agreements_When_CohortId_IsNull()
     {
         // Arrange
-        _linkGenerator.Setup(linkGen => linkGen.AccountsLink(_organisationAgreementsUrl))
-            .Returns(_organisationAgreementsUrl);
         cohortId = null;
         //Act
         var result = await _controller.ViewAgreement(_viewEmployerAgreementRequest.AccountHashedId, cohortId) as RedirectResult;
 
         // Assert
         Assert.That(result, Is.Not.Null);
-        Assert.That(result.Url, Is.EqualTo(_organisationAgreementsUrl));
+        Assert.That(result.Url, Is.EqualTo("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/agreements"));
     }
 
     [Test]
@@ -76,15 +71,11 @@ public class WhenViewingEmployerAgreement
         // Arrange         
         _controller.TempData.Put(nameof(ViewEmployerAgreementModel), _viewEmployerAgreementModel);
 
-        _linkGenerator.Setup(linkGen =>
-                linkGen.AccountsLink(_agreementUrl))
-            .Returns(_agreementUrl);
-
         //Act
         var result = await _controller.ViewAgreement(_viewEmployerAgreementModel.AccountHashedId, cohortId) as RedirectResult;
 
         // Assert
         Assert.That(result, Is.Not.Null);
-        Assert.That(result.Url, Is.EqualTo(_agreementUrl));
+        Assert.That(result.Url, Is.EqualTo("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/agreements/AGREEMENTHASHID123/about-your-agreement"));
     }
 }

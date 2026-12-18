@@ -2,13 +2,13 @@
 using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.CommitmentsV2.Types;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Services.Approvals;
 using SFA.DAS.EmployerCommitmentsV2.Web.Authentication;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
 using SFA.DAS.Encoding;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -60,7 +60,7 @@ public class WhenPostingConfirmDeleteDetails
 
             CohortController = new CohortController(CommitmentsApiClient.Object,
                 Mock.Of<ILogger<CohortController>>(),
-                Mock.Of<ILinkGenerator>(),
+                new UrlBuilder("test"),
                 Mock.Of<IModelMapper>(),
                 Mock.Of<IEncodingService>(),
                 Mock.Of<IApprovalsApiClient>(),

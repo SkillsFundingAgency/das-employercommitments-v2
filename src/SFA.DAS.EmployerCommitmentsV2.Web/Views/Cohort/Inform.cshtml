@@ -1,7 +1,6 @@
-@inject ILinkGenerator LinkGenerator
-@using SFA.DAS.EmployerCommitmentsV2.Web.Extensions
+@using SFA.DAS.Employer.Shared.UI
 @model SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort.InformViewModel
-@using SFA.DAS.EmployerCommitmentsV2.Web.RouteValues
+@inject UrlBuilder UrlBuilder
 
 @{
     ViewData["Title"] = "Add a learner or send a learner request";
@@ -52,13 +51,13 @@
             <li>make sure the <b>PAYE scheme</b> used to pay for learners is added to your account</li>
         </ul>
         
-       <p> <a href="@LinkGenerator.YourOrganisationsAndAgreements(Model.AccountHashedId)" class="govuk-link">
+       <p> <a href="@UrlBuilder.AccountsLink("AccountsAgreements", Model.AccountHashedId)" class="govuk-link">
             View your organisations (opens in new tab)
             </a>
         </p>
 
         <p>
-         <a href="@LinkGenerator.PayeSchemes(Model.AccountHashedId)" class="govuk-link">View your PAYE
+            <a href="@UrlBuilder.AccountsLink("AccountsSchemes", Model.AccountHashedId)" class="govuk-link">View your PAYE
             schemes (opens in new tab)
             </a>
         </p>

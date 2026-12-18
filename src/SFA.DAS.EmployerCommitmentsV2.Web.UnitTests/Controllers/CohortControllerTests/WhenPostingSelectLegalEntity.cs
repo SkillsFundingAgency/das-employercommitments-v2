@@ -6,7 +6,7 @@ using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
-using SFA.DAS.EmployerUrlHelper;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.Encoding;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.UnitTests.Controllers.CohortControllerTests;
@@ -41,7 +41,7 @@ public class WhenPostingSelectLegalEntity
         _mockMapper = new Mock<IModelMapper>();
         _controller = new CohortController(Mock.Of<ICommitmentsApiClient>(),
             Mock.Of<ILogger<CohortController>>(),
-            Mock.Of<ILinkGenerator>(),
+            new UrlBuilder("test"),
             _mockMapper.Object,
             Mock.Of<IEncodingService>(),
             Mock.Of<IApprovalsApiClient>(),

@@ -1,17 +1,16 @@
 ﻿using SFA.DAS.CommitmentsV2.Shared.Interfaces;
-using SFA.DAS.EmployerCommitmentsV2.Web.Extensions;
+using SFA.DAS.Employer.Shared.UI;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.TransferRequest;
-using SFA.DAS.EmployerUrlHelper;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.Mappers.TransferRequest;
 
 public class TransferConfirmationWhatNextRequestMapper : IMapper<TransferConfirmationViewModel, TransferConfirmationWhatNextRequest>
 {
-    private readonly ILinkGenerator _linkGenerator;
+    private readonly UrlBuilder _urlBuilder;
 
-    public TransferConfirmationWhatNextRequestMapper(ILinkGenerator linkGenerator)
+    public TransferConfirmationWhatNextRequestMapper(UrlBuilder urlBuilder)
     {
-        _linkGenerator = linkGenerator;
+        _urlBuilder = urlBuilder;
     }
 
     public async Task<TransferConfirmationWhatNextRequest> Map(TransferConfirmationViewModel source)
@@ -19,8 +18,8 @@ public class TransferConfirmationWhatNextRequestMapper : IMapper<TransferConfirm
         return await Task.FromResult(new TransferConfirmationWhatNextRequest
         {
             WhatNextUrl = source.SelectedOption == TransferConfirmationViewModel.Option.Homepage
-                ? _linkGenerator.EmployerHome(source.AccountHashedId)
-                : _linkGenerator.EmployerFinanceTransfers(source.AccountHashedId)
+                ? _urlBuilder.AccountsLink("AccountsHome", source.AccountHashedId)
+                : _urlBuilder.FinanceLink("TransferConnections", source.AccountHashedId)
         }); ;
     }
 }

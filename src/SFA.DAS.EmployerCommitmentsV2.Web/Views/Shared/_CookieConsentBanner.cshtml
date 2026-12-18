@@ -1,4 +1,5 @@
-﻿@using SFA.DAS.EmployerUrlHelper.Mvc
+﻿@using SFA.DAS.Employer.Shared.UI
+@inject UrlBuilder UrlBuilder
 
 @{
     var accountHashedId = (string)ViewContext.RouteData.Values["accountHashedId"];
@@ -10,13 +11,13 @@
          <div class="govuk-grid-row">
             <div class="govuk-grid-column-two-thirds">
                <h2 class="govuk-heading-m das-cookie-banner__header">Tell us whether you accept cookies</h2>
-               <p class="das-cookie-banner__message">We use <a href="@Url.AccountsLink($"/accounts/{accountHashedId}/CookieConsent/details")" class="govuk-link govuk-link--no-visited-state" id="link-cookie-details">cookies to collect information</a> about how you use this service. We use this information to make the service work as well as possible and improve this service.</p>
+               <p class="das-cookie-banner__message">We use <a href="@UrlBuilder.AccountsLink("CookiesInAccountDetails", accountHashedId)" class="govuk-link govuk-link--no-visited-state" id="link-cookie-details">cookies to collect information</a> about how you use this service. We use this information to make the service work as well as possible and improve this service.</p>
                <div class="das-cookie-banner__buttons">
                   <div class="das-cookie-banner__button-wrap das-cookie-banner__button-accept">
                      <button class="govuk-button das-cookie-banner__button" type="submit" data-accept-cookies="true" id="btn-cookie-accept">Accept all cookies</button>
                   </div>
                   <div class="das-cookie-banner__button-wrap das-cookie-banner__button-settings">
-                     <a class="govuk-button das-cookie-banner__button" role="button" href="@Url.AccountsLink($"/accounts/{accountHashedId}/CookieConsent")" id="btn-cookie-settings">Set cookie preferences</a>
+                      <a class="govuk-button das-cookie-banner__button" role="button" href="@UrlBuilder.AccountsLink("CookiesInAccount", accountHashedId)" id="btn-cookie-settings">Set cookie preferences</a>
                   </div>
                </div>
             </div>
@@ -24,7 +25,7 @@
       </div>
       <div class="das-cookie-banner__confirmation govuk-width-container" tabindex="-1">
          <p class="das-cookie-banner__confirmation-message">
-            You've accepted all cookies. You can <a class="govuk-link" href="@Url.AccountsLink($"/accounts/{accountHashedId}/CookieConsent")" id="link-cookie-settings">change your cookie settings</a> at any time.
+                You've accepted all cookies. You can <a class="govuk-link" href="@UrlBuilder.AccountsLink("CookiesInAccount", accountHashedId)" id="link-cookie-settings">change your cookie settings</a> at any time.
          </p>
          <button class="das-cookie-banner__hide-button" data-hide-cookie-banner="true" id="btn-hide-cookie-banner">Hide</button>
       </div>

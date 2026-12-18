@@ -1,6 +1,6 @@
-﻿@inject ILinkGenerator LinkGenerator;
-@using SFA.DAS.EmployerCommitmentsV2.Web.Extensions
+﻿@using SFA.DAS.Employer.Shared.UI
 @using SFA.DAS.EmployerCommitmentsV2.Web.Models.TransferRequest
+@inject UrlBuilder UrlBuilder
 @model TransferRequestForReceiverViewModel
 
 @{
@@ -77,11 +77,11 @@
                         @{
                             if (Model.AutomaticallyApproved)
                             {
-                                <p>The transfer sending employer chose to automatically approve these details when they approved your <a href="@LinkGenerator.ReceiverApplicationDetails(Model.TransferReceiverHashedAccountId, Model.HashedPledgeApplicationId)">application</a> for pledge @Model.HashedPledgeId.</p>
+                                <p>The transfer sending employer chose to automatically approve these details when they approved your <a href="@UrlBuilder.TransfersLink("Application", Model.TransferReceiverHashedAccountId, Model.HashedPledgeApplicationId)">application</a> for pledge @Model.HashedPledgeId.</p>
                             }
                             else if (Model.AutomaticallyRejected)
                             {
-                                <p>The cost was greater than the amount the transfer sending employer agreed to fund when they approved your <a href="@LinkGenerator.ReceiverApplicationDetails(Model.TransferReceiverHashedAccountId, Model.HashedPledgeApplicationId)">application</a> for pledge @Model.HashedPledgeId.</p>
+                                <p>The cost was greater than the amount the transfer sending employer agreed to fund when they approved your <a href="@UrlBuilder.TransfersLink("Application", Model.TransferReceiverHashedAccountId, Model.HashedPledgeApplicationId)">application</a> for pledge @Model.HashedPledgeId.</p>
                             }
                             else
                             {
