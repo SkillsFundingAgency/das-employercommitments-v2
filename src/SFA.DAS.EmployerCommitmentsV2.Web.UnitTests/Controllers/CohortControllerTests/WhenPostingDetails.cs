@@ -1,8 +1,8 @@
-﻿using SFA.DAS.CommitmentsV2.Api.Client;
+﻿using FluentAssertions;
+using SFA.DAS.CommitmentsV2.Api.Client;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Contracts;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
-using SFA.DAS.EmployerCommitmentsV2.Services.Approvals;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
 using SFA.DAS.Employer.Shared.UI;
@@ -83,7 +83,7 @@ public class WhenPostingDetails
             _urlBuilder = new UrlBuilder("test");
 
             _cohortId = autoFixture.Create<long>();
-            _accountHashedId = autoFixture.Create<string>();
+            _accountHashedId = "ACCHASHID123";
             _accountLegalEntityHashedId = autoFixture.Create<string>();
 
             _viewModel = new DetailsViewModel
@@ -96,8 +96,8 @@ public class WhenPostingDetails
             _acknowledgementRequest = new AcknowledgementRequest();
             _viewEmployerAgreementRequest = new ViewEmployerAgreementRequest
             {
-                AccountHashedId = autoFixture.Create<string>(),
-                AgreementHashedId = autoFixture.Create<string>()
+                AccountHashedId = "ACCHASHID123",
+                AgreementHashedId = "AGREEMENTHASHID123"
             };
 
             _modelMapper = new Mock<IModelMapper>();
@@ -154,15 +154,14 @@ public class WhenPostingDetails
         {
             Assert.That(_result, Is.InstanceOf<RedirectResult>());
             var redirect = (RedirectResult) _result;
-            Assert.That(redirect.Url, Is.EqualTo(_urlBuilder.AccountsLink(
-                "AboutYourAgreement", _viewEmployerAgreementRequest.AccountHashedId, _viewEmployerAgreementRequest.AgreementHashedId)));
+            redirect.Url.Should().Be("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/agreements/AGREEMENTHASHID123/about-your-agreement");
         }
 
         public void VerifyRedirectedToHomepage()
         {
             Assert.That(_result, Is.InstanceOf<RedirectResult>());
             var redirect = (RedirectResult)_result;
-            Assert.That(redirect.Url, Is.EqualTo(_urlBuilder.AccountsLink("AccountsHome", _accountHashedId)));
+            redirect.Url.Should().Be("https://accounts.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/teams");
         }
     }
 }

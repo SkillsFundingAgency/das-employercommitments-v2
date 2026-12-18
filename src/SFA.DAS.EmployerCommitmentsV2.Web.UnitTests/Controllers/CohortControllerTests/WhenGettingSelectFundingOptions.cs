@@ -1,8 +1,7 @@
-﻿using FluentAssertions;
-using Moq;
+﻿using AutoFixture.Kernel;
+using FluentAssertions;
 using SFA.DAS.CommitmentsV2.Shared.Interfaces;
 using SFA.DAS.Employer.Shared.UI;
-using SFA.DAS.EmployerCommitmentsV2.Infrastructure;
 using SFA.DAS.EmployerCommitmentsV2.Interfaces;
 using SFA.DAS.EmployerCommitmentsV2.Web.Controllers;
 using SFA.DAS.EmployerCommitmentsV2.Web.Models.Cohort;
@@ -137,16 +136,21 @@ public class WhenGettingSelectFundingOptions
     
     [Test, MoqAutoData]
     public async Task AndIsNonLevyWithOnlyCreateNewReservationFundsAvailableThenRedirectsToSelectProvider(
+        IFixture fixture,
         AddApprenticeshipCacheModel cacheModel,
         [Frozen] Mock<ICacheStorageService> cacheStorageService,
         SelectFundingViewModel viewModel,
-        [Frozen] UrlBuilder urlBuilder,
-        [Frozen] Mock<IModelMapper> mockMapper,
-        [Greedy] CohortController controller)
+        [Frozen] Mock<IModelMapper> mockMapper)
     {
         // Arrange
+        fixture.Inject(new UrlBuilder("test"));
+        fixture.Customize(new ConstructorCustomization(typeof(CohortController), new GreedyConstructorQuery()));
+        var controller = fixture.Create<CohortController>();
         cacheModel.EncodedPledgeApplicationId = null;
         cacheModel.TransferSenderId = null;
+        cacheModel.AccountHashedId = "ACCHASHID123";
+        cacheModel.AccountLegalEntityHashedId = "ACCLEAGALHASHID123";
+        cacheModel.ApprenticeshipSessionKey = Guid.Parse("9a3f634c-72f1-4f64-971c-3debc9618956");
         viewModel.IsLevyAccount = false;
         viewModel.HasDirectTransfersAvailable = false;
         viewModel.HasLtmTransfersAvailable = false;
@@ -158,16 +162,10 @@ public class WhenGettingSelectFundingOptions
 
         mockMapper.Setup(mapper => mapper.Map<SelectFundingViewModel>(cacheModel)).ReturnsAsync(viewModel);
 
-        var expectedReservationsUrl = urlBuilder.ReservationsLink(
-            "SelectBeforeProviderSelected",
-            cacheModel.AccountHashedId,
-            cacheModel.AccountLegalEntityHashedId,
-            cacheModel.ApprenticeshipSessionKey.ToString());
-
         // Act
         var result = await controller.SelectFunding(cacheModel.ApprenticeshipSessionKey) as RedirectResult;
 
         // Assert
-        result.Url.Should().Be(expectedReservationsUrl);
+        result.Url.Should().Be("https://securefunding.test-eas.apprenticeships.education.gov.uk/accounts/ACCHASHID123/reservations/ACCLEAGALHASHID123/select?beforeProviderSelected=true&apprenticeshipSessionKey=9a3f634c-72f1-4f64-971c-3debc9618956");
     }
 }
