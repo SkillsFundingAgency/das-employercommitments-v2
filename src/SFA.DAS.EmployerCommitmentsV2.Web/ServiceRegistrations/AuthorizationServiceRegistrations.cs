@@ -9,6 +9,7 @@ using SFA.DAS.EmployerCommitmentsV2.Web.Authorization;
 using SFA.DAS.EmployerCommitmentsV2.Web.Authorization.Commitments;
 using SFA.DAS.EmployerCommitmentsV2.Web.Authorization.EmployerAccounts;
 using SFA.DAS.GovUK.Auth.Authentication;
+using PolicyNames = SFA.DAS.EmployerCommitmentsV2.Web.Authorization.PolicyNames;
 
 namespace SFA.DAS.EmployerCommitmentsV2.Web.ServiceRegistrations;
 
