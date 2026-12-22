@@ -4,36 +4,50 @@
 @model SFA.DAS.EmployerCommitmentsV2.Web.Models.Apprentice.ChangeHistoryListViewModel
 
 @{
-   
     ViewBag.GaData.Vpv = "/apprentices";
+    bool autoApprovedChanges = Model.ChangeHistory.Any(x => x.ChangeType == LearningChangeType.AutoApproved);
 }
 
 <h1 class="govuk-heading-xl">Change history for @Model.Name</h1>
 
-<details class="govuk-details" data-module="govuk-details">
-    <summary class="govuk-details__summary">
-        <span class="govuk-details__summary-text">
-            Why are some changes auto approved ?
-        </span>
-    </summary>
-    <div class="govuk-details__text">
-        <p>Some changes are now being automatically approved to reduce delays and help keep learner records up to date. These are: </p>
-        <ul class="govuk-list govuk-list--bullet">
-            <li>
-                name changes
-            </li>
-            <li>
-                planned end date changes
-            </li>
-            <li>status changes</li>
-            <li>price decrease</li>
-            <li>delivery model changes</li>
-            <li>version changes</li>
-        </ul>
-    </div>
-</details>
+@if (autoApprovedChanges)
+{
+    <p>
+        This is a list of all the changes made for this learner since @Model.AvailableFrom.ToGdsFormat().
+    </p>
 
-<p>Change history is available from @Model.AvailableFrom.ToGdsFormat()</p>
+    <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+            <span class="govuk-details__summary-text">
+                Why are some changes auto approved ?
+            </span>
+        </summary>
+        <div class="govuk-details__text">
+            <p>Some changes are now being automatically approved to reduce delays and help keep learner records up to date. These are: </p>
+            <ul class="govuk-list govuk-list--bullet">
+                <li>
+                    name changes
+                </li>
+                <li>
+                    planned end date changes
+                </li>
+                <li>status changes</li>
+                <li>price decrease</li>
+                <li>delivery model changes</li>
+                <li>version changes</li>
+            </ul>
+        </div>
+    </details>
+}
+else
+{
+    <p>
+        The change history shows payments paused or made active on or after @Model.AvailableFrom.ToGdsFormat().
+    </p>
+    <p>
+        We'll add other types of change, such as changes to learner and training details, in the future.
+    </p>
+}
 
 <table class="govuk-table das-table--condensed das-table--responsive das-table--double-arrows">
     <thead class="govuk-table__head">
@@ -79,5 +93,5 @@
 @section back {
     
     <a id="back-link" class="govuk-back-link" asp-route="@RouteNames.ApprenticeDetail" asp-route-accountHashedId="@Model.AccountHashedId"
-          asp-route-apprenticeshipHashedId="@Model.ApprenticeshipHashedId">Back</a>
+       asp-route-apprenticeshipHashedId="@Model.ApprenticeshipHashedId">Back</a>
 }
